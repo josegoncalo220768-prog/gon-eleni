@@ -694,11 +694,12 @@
         <!-- Formulário de Cadastro de Nova Categoria -->
         <div class="lg:col-span-5 bg-white rounded-2xl p-6 border border-slate-200/90 shadow-sm">
           <div class="mb-4">
-            <h2 class="text-base font-bold text-slate-900">Cadastrar Nova Categoria</h2>
-            <p class="text-xs text-slate-500 mt-0.5">Crie categorias personalizadas para receitas ou despesas</p>
+            <h2 id="cat-form-title" class="text-base font-bold text-slate-900">Cadastrar Nova Categoria</h2>
+            <p id="cat-form-subtitle" class="text-xs text-slate-500 mt-0.5">Crie categorias personalizadas para receitas ou despesas</p>
           </div>
 
           <form id="category-form" novalidate class="space-y-4">
+            <input type="hidden" id="cat-edit-id" value="" />
             <div id="cat-form-error" class="hidden p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold"></div>
 
             <div>
@@ -733,9 +734,15 @@
               </div>
             </div>
 
-            <div class="pt-2">
+            <div class="pt-2 space-y-2">
               <button type="submit" class="w-full inline-flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-700 active:scale-[0.99] text-white text-xs sm:text-sm font-semibold px-4 py-2.5 rounded-xl shadow-sm transition cursor-pointer">
-                <span>+ Salvar Categoria</span>
+                <span id="cat-submit-label">+ Salvar Categoria</span>
+              </button>
+              <button type="button" id="cat-cancel-edit-btn" class="hidden w-full px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 rounded-xl transition cursor-pointer">
+                Cancelar edição
+              </button>
+              <button type="button" id="cat-restore-btn" class="hidden w-full px-4 py-2 text-xs font-semibold text-amber-700 hover:bg-amber-50 rounded-xl transition cursor-pointer">
+                Restaurar nome, cor e grupo originais
               </button>
             </div>
           </form>
@@ -1307,8 +1314,40 @@
           customCategories: {
             expense: (CATEGORIES.expense || []).filter(function (c) { return c.custom; }),
             income: (CATEGORIES.income || []).filter(function (c) { return c.custom; })
-          }
+          },
+          categoryOverrides: buildCategoryOverrides()
         };
+      }
+
+      // Alterações feitas nas categorias padrão (nome, cor, grupo), guardadas por id
+      function buildCategoryOverrides() {
+        const out = { expense: {}, income: {} };
+        ['expense', 'income'].forEach(function (type) {
+          (DEFAULT_CATEGORIES[type] || []).forEach(function (def) {
+            const cur = (CATEGORIES[type] || []).find(function (c) { return c.id === def.id; });
+            if (!cur) return;
+            const diff = {};
+            if (cur.label !== def.label) diff.label = cur.label;
+            if (cur.color !== def.color) diff.color = cur.color;
+            if (type === 'expense' && cur.defaultBucket !== def.defaultBucket) diff.defaultBucket = cur.defaultBucket;
+            if (Object.keys(diff).length) out[type][def.id] = diff;
+          });
+        });
+        return out;
+      }
+      function applyCategoryOverrides(overrides) {
+        if (!overrides || typeof overrides !== 'object') return;
+        ['expense', 'income'].forEach(function (type) {
+          const map = overrides[type];
+          if (!map || typeof map !== 'object') return;
+          (CATEGORIES[type] || []).forEach(function (c) {
+            if (c.custom || !map[c.id]) return;
+            const o = map[c.id];
+            if (typeof o.label === 'string' && o.label.trim()) c.label = o.label;
+            if (typeof o.color === 'string' && o.color) c.color = o.color;
+            if (type === 'expense' && typeof o.defaultBucket === 'string') c.defaultBucket = o.defaultBucket;
+          });
+        });
       }
 
       // ==================== SEGURANÇA: SENHA + CRIPTOGRAFIA (AES-GCM 256 / PBKDF2) ====================
@@ -1443,7 +1482,11 @@
             months: parseInt(p.emergencyReserve && p.emergencyReserve.months, 10) || 6,
             currentSaved: Number(p.emergencyReserve && p.emergencyReserve.currentSaved) || 0
           },
-          customCategories: p.customCategories || { expense: [], income: [] }
+          customCategories: p.customCategories || { expense: [], income: [] },
+          categoryOverrides: {
+            expense: (p.categoryOverrides && p.categoryOverrides.expense) || {},
+            income: (p.categoryOverrides && p.categoryOverrides.income) || {}
+          }
         });
       }
       function detectUnsentChanges() {
@@ -1472,8 +1515,18 @@
         B.forEach(function (item, id) { if (!L.has(id)) out.delete(id); });
         return Array.from(out.values());
       }
+      function mergeKeys(baseObj, localObj, remoteObj) {
+        baseObj = baseObj || {}; localObj = localObj || {}; remoteObj = remoteObj || {};
+        const out = Object.assign({}, remoteObj);
+        Object.keys(localObj).forEach(function (k) {
+          if (JSON.stringify(localObj[k]) !== JSON.stringify(baseObj[k])) out[k] = localObj[k];
+        });
+        Object.keys(baseObj).forEach(function (k) { if (!(k in localObj)) delete out[k]; });
+        return out;
+      }
       function mergePayloads(base, local, remote) {
         base = base || {};
+        const co = function (p, k) { return (p && p.categoryOverrides && p.categoryOverrides[k]) || {}; };
         const cc = function (p, k) { return (p && p.customCategories && p.customCategories[k]) || []; };
         return {
           updatedAt: Date.now(),
@@ -1484,6 +1537,10 @@
           customCategories: {
             expense: mergeById(cc(base, 'expense'), cc(local, 'expense'), cc(remote, 'expense')),
             income: mergeById(cc(base, 'income'), cc(local, 'income'), cc(remote, 'income'))
+          },
+          categoryOverrides: {
+            expense: mergeKeys(co(base, 'expense'), co(local, 'expense'), co(remote, 'expense')),
+            income: mergeKeys(co(base, 'income'), co(local, 'income'), co(remote, 'income'))
           }
         };
       }
@@ -1957,6 +2014,7 @@
               CATEGORIES.income = CATEGORIES.income.concat(payload.customCategories.income);
             }
           }
+          applyCategoryOverrides(payload.categoryOverrides);
           if (payload.updatedAt) {
             state.lastUpdatedAt = Number(payload.updatedAt) || Date.now();
             lastKnownRemoteUpdatedAt = Math.max(lastKnownRemoteUpdatedAt, state.lastUpdatedAt);
@@ -3311,9 +3369,12 @@
                   '<p class="text-[10px] text-slate-500">' + getBucketLabel(c.defaultBucket) + '</p>' +
                 '</div>' +
               '</div>' +
-              (c.custom
-                ? '<button type="button" data-del-cat="expense:' + c.id + '" class="text-[11px] font-semibold text-rose-600 hover:text-rose-700 cursor-pointer">Remover</button>'
-                : '<span class="text-[10px] text-slate-400">Padrão</span>') +
+              '<div class="flex items-center gap-3 shrink-0">' +
+                '<button type="button" data-edit-cat="expense:' + c.id + '" class="text-[11px] font-semibold text-blue-600 hover:text-blue-700 cursor-pointer">Editar</button>' +
+                (c.custom
+                  ? '<button type="button" data-del-cat="expense:' + c.id + '" class="text-[11px] font-semibold text-rose-600 hover:text-rose-700 cursor-pointer">Remover</button>'
+                  : '<span class="text-[10px] text-slate-400">Padrão</span>') +
+              '</div>' +
             '</div>'
           );
         }).join('');
@@ -3325,9 +3386,12 @@
                 '<span class="w-3 h-3 rounded-full shrink-0" style="background:' + c.color + '"></span>' +
                 '<p class="text-xs font-bold text-slate-800 truncate">' + escapeHtml(c.label) + '</p>' +
               '</div>' +
-              (c.custom
-                ? '<button type="button" data-del-cat="income:' + c.id + '" class="text-[11px] font-semibold text-rose-600 hover:text-rose-700 cursor-pointer">Remover</button>'
-                : '<span class="text-[10px] text-slate-400">Padrão</span>') +
+              '<div class="flex items-center gap-3 shrink-0">' +
+                '<button type="button" data-edit-cat="income:' + c.id + '" class="text-[11px] font-semibold text-blue-600 hover:text-blue-700 cursor-pointer">Editar</button>' +
+                (c.custom
+                  ? '<button type="button" data-del-cat="income:' + c.id + '" class="text-[11px] font-semibold text-rose-600 hover:text-rose-700 cursor-pointer">Remover</button>'
+                  : '<span class="text-[10px] text-slate-400">Padrão</span>') +
+              '</div>' +
             '</div>'
           );
         }).join('');
@@ -3607,10 +3671,72 @@
           catColorHex.textContent = catColorInput.value.toLowerCase();
         });
 
+        const catEditIdInput = document.getElementById('cat-edit-id');
+        function syncBucketGroup() {
+          if (catTypeSelect.value === 'income') {
+            catBucketGroup.classList.add('opacity-40', 'pointer-events-none');
+          } else {
+            catBucketGroup.classList.remove('opacity-40', 'pointer-events-none');
+          }
+        }
+        function resetCategoryForm() {
+          catEditIdInput.value = '';
+          catTypeSelect.disabled = false;
+          catTypeSelect.classList.remove('opacity-60');
+          document.getElementById('cat-name').value = '';
+          document.getElementById('cat-form-title').textContent = 'Cadastrar Nova Categoria';
+          document.getElementById('cat-form-subtitle').textContent = 'Crie categorias personalizadas para receitas ou despesas';
+          document.getElementById('cat-submit-label').textContent = '+ Salvar Categoria';
+          document.getElementById('cat-cancel-edit-btn').classList.add('hidden');
+          document.getElementById('cat-restore-btn').classList.add('hidden');
+          document.getElementById('cat-form-error').classList.add('hidden');
+          syncBucketGroup();
+        }
+        function startCategoryEdit(type, id) {
+          const cat = (CATEGORIES[type] || []).find(function (c) { return c.id === id; });
+          if (!cat) return;
+          catEditIdInput.value = type + ':' + id;
+          catTypeSelect.value = type;
+          catTypeSelect.disabled = true; // o tipo não muda: os lançamentos já usam esta categoria
+          catTypeSelect.classList.add('opacity-60');
+          document.getElementById('cat-name').value = cat.label;
+          catColorInput.value = /^#[0-9a-f]{6}$/i.test(cat.color) ? cat.color : '#0ea5e9';
+          catColorHex.textContent = catColorInput.value.toLowerCase();
+          if (type === 'expense') document.getElementById('cat-bucket').value = cat.defaultBucket || 'lifestyle';
+          document.getElementById('cat-form-title').textContent = 'Editar Categoria';
+          document.getElementById('cat-form-subtitle').textContent = cat.custom
+            ? 'Altere nome, cor ou grupo. Os lançamentos desta categoria passam a mostrar o novo nome.'
+            : 'Categoria padrão: altere nome, cor ou grupo. Os lançamentos passam a mostrar o novo nome.';
+          document.getElementById('cat-submit-label').textContent = 'Salvar Alterações';
+          document.getElementById('cat-cancel-edit-btn').classList.remove('hidden');
+          const def = !cat.custom && (DEFAULT_CATEGORIES[type] || []).find(function (c) { return c.id === id; });
+          const changed = def && (def.label !== cat.label || def.color !== cat.color || (type === 'expense' && def.defaultBucket !== cat.defaultBucket));
+          document.getElementById('cat-restore-btn').classList.toggle('hidden', !changed);
+          document.getElementById('cat-form-error').classList.add('hidden');
+          syncBucketGroup();
+          document.getElementById('category-form').scrollIntoView({ behavior: 'smooth', block: 'start' });
+          setTimeout(function () { document.getElementById('cat-name').focus(); }, 250);
+        }
+        document.getElementById('cat-cancel-edit-btn').addEventListener('click', resetCategoryForm);
+        document.getElementById('cat-restore-btn').addEventListener('click', function () {
+          const parts = catEditIdInput.value.split(':');
+          const def = (DEFAULT_CATEGORIES[parts[0]] || []).find(function (c) { return c.id === parts[1]; });
+          const cur = (CATEGORIES[parts[0]] || []).find(function (c) { return c.id === parts[1]; });
+          if (!def || !cur) return;
+          cur.label = def.label;
+          cur.color = def.color;
+          if (parts[0] === 'expense') cur.defaultBucket = def.defaultBucket;
+          saveState();
+          resetCategoryForm();
+          renderAll();
+          showToast('Categoria "' + def.label + '" restaurada.');
+        });
+
         document.getElementById('category-form').addEventListener('submit', function (e) {
           e.preventDefault();
           const errorBox = document.getElementById('cat-form-error');
           const type = catTypeSelect.value;
+          const editing = catEditIdInput.value ? catEditIdInput.value.split(':') : null;
           const name = document.getElementById('cat-name').value.trim();
           const bucket = document.getElementById('cat-bucket').value;
           const color = catColorInput.value || '#0ea5e9';
@@ -3623,6 +3749,7 @@
           }
 
           const duplicate = (CATEGORIES[type] || []).some(function (c) {
+            if (editing && c.id === editing[1]) return false;
             return c.label.trim().toLowerCase() === name.toLowerCase();
           });
           if (duplicate) {
@@ -3633,6 +3760,20 @@
           }
 
           errorBox.classList.add('hidden');
+
+          if (editing) {
+            const cat = (CATEGORIES[editing[0]] || []).find(function (c) { return c.id === editing[1]; });
+            if (!cat) { resetCategoryForm(); return; }
+            cat.label = name;
+            cat.color = color;
+            if (editing[0] === 'expense') cat.defaultBucket = bucket;
+            saveState();
+            resetCategoryForm();
+            renderAll();
+            showToast('Categoria "' + name + '" atualizada!');
+            return;
+          }
+
           const slugBase = name.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '');
           const newId = (slugBase || 'cat') + '_' + Date.now().toString(36);
 
@@ -3654,6 +3795,12 @@
         });
 
         document.getElementById('tab-categories').addEventListener('click', function (e) {
+          const editCatBtn = e.target.closest('[data-edit-cat]');
+          if (editCatBtn) {
+            const ep = editCatBtn.getAttribute('data-edit-cat').split(':');
+            startCategoryEdit(ep[0], ep[1]);
+            return;
+          }
           const delBtn = e.target.closest('[data-del-cat]');
           if (!delBtn) return;
           const parts = delBtn.getAttribute('data-del-cat').split(':');
@@ -3664,6 +3811,7 @@
           CATEGORIES[catType] = CATEGORIES[catType].filter(function (c) {
             return !(c.id === catId && c.custom);
           });
+          if (catEditIdInput.value === catType + ':' + catId) resetCategoryForm();
           saveState();
           renderAll();
           showToast('Categoria removida.');
