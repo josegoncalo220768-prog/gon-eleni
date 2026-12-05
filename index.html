@@ -289,67 +289,10 @@
         </div>
       </div>
 
-      <!-- Grade Central: Regra 50-30-20 + Gráfico SVG Nativo -->
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <div class="lg:col-span-7 bg-white rounded-2xl p-6 border border-slate-200/90 shadow-sm flex flex-col justify-between">
-          <div>
-            <div class="flex flex-wrap items-center justify-between gap-2 mb-5">
-              <div>
-                <h2 class="text-base font-bold text-slate-900">Diagnóstico de Orçamento (Regra 50-30-20)</h2>
-                <p class="text-xs text-slate-500">Proporção ideal entre necessidades, estilo de vida e poupança</p>
-              </div>
-              <span class="text-xs font-medium bg-blue-50 text-blue-700 px-2.5 py-1 rounded-lg">Base: Receita Mensal</span>
-            </div>
-
-            <div class="space-y-5">
-              <div>
-                <div class="flex justify-between items-center text-sm mb-1.5">
-                  <span class="font-semibold text-slate-700 flex items-center gap-2">
-                    <span class="w-2.5 h-2.5 rounded-full bg-blue-600"></span>
-                    Necessidades Essenciais <span class="text-xs font-normal text-slate-400">(até 50%)</span>
-                  </span>
-                  <span id="rule-essential-text" class="font-semibold text-slate-800">R$ 0,00 (0%)</span>
-                </div>
-                <div class="w-full bg-slate-100 h-2.5 rounded-full overflow-hidden">
-                  <div id="rule-essential-bar" class="bg-blue-600 h-2.5 rounded-full transition-all duration-300" style="width: 0%"></div>
-                </div>
-              </div>
-
-              <div>
-                <div class="flex justify-between items-center text-sm mb-1.5">
-                  <span class="font-semibold text-slate-700 flex items-center gap-2">
-                    <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>
-                    Estilo de Vida &amp; Lazer <span class="text-xs font-normal text-slate-400">(até 30%)</span>
-                  </span>
-                  <span id="rule-lifestyle-text" class="font-semibold text-slate-800">R$ 0,00 (0%)</span>
-                </div>
-                <div class="w-full bg-slate-100 h-2.5 rounded-full overflow-hidden">
-                  <div id="rule-lifestyle-bar" class="bg-amber-500 h-2.5 rounded-full transition-all duration-300" style="width: 0%"></div>
-                </div>
-              </div>
-
-              <div>
-                <div class="flex justify-between items-center text-sm mb-1.5">
-                  <span class="font-semibold text-slate-700 flex items-center gap-2">
-                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
-                    Poupança &amp; Investimentos <span class="text-xs font-normal text-slate-400">(mín. 20%)</span>
-                  </span>
-                  <span id="rule-savings-text" class="font-semibold text-slate-800">R$ 0,00 (0%)</span>
-                </div>
-                <div class="w-full bg-slate-100 h-2.5 rounded-full overflow-hidden">
-                  <div id="rule-savings-bar" class="bg-emerald-500 h-2.5 rounded-full transition-all duration-300" style="width: 0%"></div>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div class="mt-6 p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 text-xs text-slate-600">
-            <span id="budget-insight-text">Clique em "+ Novo Lançamento" para registrar suas receitas e despesas e acompanhar o equilíbrio financeiro.</span>
-          </div>
-        </div>
-
+      <!-- Gráfico de Despesas por Categoria -->
+      <div class="grid grid-cols-1 gap-6">
         <!-- Gráfico Rosca SVG Nativo -->
-        <div class="lg:col-span-5 bg-white rounded-2xl p-6 border border-slate-200/90 shadow-sm flex flex-col">
+        <div class="bg-white rounded-2xl p-6 border border-slate-200/90 shadow-sm flex flex-col">
           <div class="mb-3">
             <h2 class="text-base font-bold text-slate-900">Despesas por Categoria</h2>
             <p class="text-xs text-slate-500">Distribuição dos gastos no mês selecionado</p>
@@ -2810,30 +2753,6 @@
           badge.className = 'text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-50 text-amber-700';
         }
 
-        const essPct = income > 0 ? (essentialSpent / income) * 100 : 0;
-        const lifePct = income > 0 ? (lifestyleSpent / income) * 100 : 0;
-        const savPct = income > 0 ? (netSavings / income) * 100 : 0;
-
-        document.getElementById('rule-essential-text').textContent = formatBRL(essentialSpent) + ' (' + Math.round(essPct) + '%)';
-        document.getElementById('rule-essential-bar').style.width = Math.min(100, essPct) + '%';
-
-        document.getElementById('rule-lifestyle-text').textContent = formatBRL(lifestyleSpent) + ' (' + Math.round(lifePct) + '%)';
-        document.getElementById('rule-lifestyle-bar').style.width = Math.min(100, lifePct) + '%';
-
-        document.getElementById('rule-savings-text').textContent = formatBRL(netSavings) + ' (' + Math.round(savPct) + '%)';
-        document.getElementById('rule-savings-bar').style.width = Math.min(100, savPct) + '%';
-
-        const insightEl = document.getElementById('budget-insight-text');
-        if (income <= 0 && expense <= 0) {
-          insightEl.textContent = 'Clique em "+ Novo Lançamento" para registrar suas receitas e despesas e acompanhar o equilíbrio financeiro.';
-        } else if (essPct > 50) {
-          insightEl.textContent = 'Atenção: suas necessidades essenciais estão em ' + Math.round(essPct) + '% da receita (acima do teto sugerido de 50%).';
-        } else if (savingsRate >= 20) {
-          insightEl.textContent = 'Excelente: sua taxa de poupança/investimento está em ' + savingsRate.toFixed(1).replace('.', ',') + '%, atingindo a meta de 20%.';
-        } else {
-          insightEl.textContent = 'Bom ritmo: mantenha o controle das despesas variáveis para ampliar sua margem de poupança mensal.';
-        }
-
         renderDonutChart(expenseByCat, expense);
         renderRecentTransactions(txs);
       }
@@ -2883,7 +2802,7 @@
         }).join('');
 
         wrapper.innerHTML =
-          '<div class="w-full flex flex-col sm:flex-row items-center justify-center gap-5">' +
+          '<div class="w-full flex flex-col sm:flex-row items-center justify-center gap-5 sm:gap-10">' +
             '<div class="relative w-[140px] h-[140px] shrink-0">' +
               '<svg viewBox="0 0 140 140" class="w-full h-full">' +
                 '<circle cx="70" cy="70" r="' + radius + '" fill="transparent" stroke="#f1f5f9" stroke-width="18" />' +
@@ -2894,7 +2813,7 @@
                 '<span class="text-xs font-extrabold text-slate-800 tabular-nums">' + formatBRL(totalExpense) + '</span>' +
               '</div>' +
             '</div>' +
-            '<div class="flex-1 w-full space-y-2">' + legendHtml + '</div>' +
+            '<div class="flex-1 w-full sm:max-w-sm space-y-2">' + legendHtml + '</div>' +
           '</div>';
       }
 
