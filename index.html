@@ -229,8 +229,8 @@
         <span>Lançamentos</span>
         <span id="nav-tx-badge" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">0</span>
       </button>
-      <button type="button" data-tab="goals" class="tab-btn flex items-center gap-2 px-4 py-3 text-sm font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-800 whitespace-nowrap transition cursor-pointer">
-        <span>Metas &amp; Reserva</span>
+      <button type="button" data-tab="investments" class="tab-btn flex items-center gap-2 px-4 py-3 text-sm font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-800 whitespace-nowrap transition cursor-pointer">
+        <span>Investimentos</span>
       </button>
       <button type="button" data-tab="reports" class="tab-btn flex items-center gap-2 px-4 py-3 text-sm font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-800 whitespace-nowrap transition cursor-pointer">
         <span>Relatórios</span>
@@ -377,76 +377,62 @@
       </div>
     </section>
 
-    <!-- ==================== ABA 3: METAS & RESERVA ==================== -->
-    <section id="tab-goals" class="tab-panel space-y-6">
-      <!-- Calculadora de Reserva de Emergência -->
-      <div class="bg-slate-900 text-white rounded-2xl p-6 sm:p-8 shadow-md">
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
-          <div class="lg:col-span-7 space-y-3">
-            <span class="inline-block px-3 py-1 rounded-full bg-blue-500/20 border border-blue-400/30 text-blue-200 text-xs font-semibold">
-              Segurança Financeira
-            </span>
-            <h2 class="text-xl sm:text-2xl font-extrabold tracking-tight">Calculadora de Reserva de Emergência</h2>
-            <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
-              Recomenda-se acumular de <strong>6 a 12 meses</strong> do seu custo de vida mensal em investimentos de liquidez diária (Tesouro Selic ou CDB 100% CDI).
-            </p>
-
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2">
-              <div>
-                <label for="er-monthly-cost" class="block text-[11px] font-medium text-slate-300 mb-1">Custo Mensal Base (R$)</label>
-                <input type="text" inputmode="decimal" id="er-monthly-cost" placeholder="0,00" class="w-full px-3 py-2 rounded-xl bg-white/10 border border-white/20 text-white text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-blue-400" />
-              </div>
-              <div>
-                <label for="er-months" class="block text-[11px] font-medium text-slate-300 mb-1">Meses de Cobertura</label>
-                <select id="er-months" class="w-full px-3 py-2 rounded-xl bg-slate-800 border border-white/20 text-white text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-blue-400">
-                  <option value="3">3 meses (Mínimo)</option>
-                  <option value="6" selected>6 meses (Ideal CLT)</option>
-                  <option value="9">9 meses (Moderado)</option>
-                  <option value="12">12 meses (Autônomo)</option>
-                </select>
-              </div>
-              <div>
-                <label for="er-current-saved" class="block text-[11px] font-medium text-slate-300 mb-1">Já Acumulado (R$)</label>
-                <input type="text" inputmode="decimal" id="er-current-saved" placeholder="0,00" class="w-full px-3 py-2 rounded-xl bg-white/10 border border-white/20 text-white text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-blue-400" />
-              </div>
-            </div>
+    <!-- ==================== ABA 3: INVESTIMENTOS ==================== -->
+    <section id="tab-investments" class="tab-panel space-y-5">
+      <!-- Saldo aplicado -->
+      <div class="rounded-3xl p-5 sm:p-7 text-white shadow-md" style="background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);">
+        <div class="flex flex-wrap items-start justify-between gap-4">
+          <div class="min-w-0">
+            <p class="text-[11px] font-semibold uppercase tracking-wider text-blue-200">Saldo aplicado hoje</p>
+            <p id="inv-total" class="text-3xl sm:text-4xl font-extrabold tracking-tight mt-1 tabular-nums">R$ 0,00</p>
+            <p id="inv-updated" class="text-[11px] text-blue-200/80 mt-1">Atualize os saldos das carteiras para começar</p>
           </div>
-
-          <div class="lg:col-span-5 bg-white/10 border border-white/15 rounded-2xl p-5 space-y-4">
-            <div class="flex justify-between items-baseline">
-              <span class="text-xs text-slate-300 font-medium">Meta da Reserva</span>
-              <span id="er-target-value" class="text-xl font-extrabold text-white">R$ 0,00</span>
-            </div>
-            <div>
-              <div class="flex justify-between text-xs mb-1.5">
-                <span class="text-slate-300">Progresso atual</span>
-                <span id="er-progress-pct" class="font-bold text-emerald-400">0,0%</span>
-              </div>
-              <div class="w-full bg-slate-950/60 h-3 rounded-full overflow-hidden">
-                <div id="er-progress-bar" class="bg-emerald-400 h-3 rounded-full transition-all duration-300" style="width: 0%"></div>
-              </div>
-            </div>
-            <div class="pt-2 border-t border-white/10 flex justify-between text-xs text-slate-300">
-              <span>Falta acumular:</span>
-              <span id="er-remaining-value" class="font-bold text-white">R$ 0,00</span>
-            </div>
-          </div>
+          <button type="button" id="inv-update-all-btn" class="inline-flex items-center gap-2 bg-white/15 hover:bg-white/25 border border-white/20 text-white text-xs font-semibold px-3.5 py-2.5 rounded-xl transition cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v6h6M20 20v-6h-6M5.5 15A7 7 0 0018 17.5M18.5 9A7 7 0 006 6.5"/></svg>
+            Atualizar saldos
+          </button>
         </div>
       </div>
 
-      <!-- Objetivos Financeiros -->
-      <div class="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h2 class="text-lg font-bold text-slate-900">Objetivos &amp; Projetos Financeiros</h2>
-          <p class="text-xs text-slate-500">Crie metas específicas e registre aportes ao longo do tempo</p>
+      <!-- Desempenho -->
+      <div class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200/90 shadow-sm">
+        <div class="flex items-center gap-2.5">
+          <svg class="w-5 h-5 text-orange-500" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 17l5-5 4 3 4-6 5 4"/></svg>
+          <h2 class="text-base font-bold text-slate-900">Desempenho da carteira</h2>
         </div>
-        <button type="button" id="open-goal-modal-btn" class="inline-flex items-center gap-2 bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-semibold px-4 py-2.5 rounded-xl shadow-sm transition cursor-pointer">
-          <span>+ Nova Meta</span>
-        </button>
+
+        <div id="inv-period-chips" class="flex gap-2 overflow-x-auto no-scrollbar mt-4 pb-1"></div>
+
+        <div class="mt-4">
+          <p id="inv-gain" class="text-2xl sm:text-3xl font-extrabold tracking-tight tabular-nums text-emerald-700">R$ 0,00</p>
+          <p id="inv-gain-sub" class="text-sm text-slate-600 mt-0.5">Rendimento no período</p>
+        </div>
+
+        <div class="mt-5">
+          <p id="inv-line-title" class="text-xs font-semibold text-slate-500 mb-2">Evolução diária do saldo</p>
+          <div id="inv-line-chart" class="relative select-none"></div>
+        </div>
+
+        <div id="inv-bars-block" class="mt-6">
+          <p class="text-xs font-semibold text-slate-500 mb-2">Rendimento por mês</p>
+          <div id="inv-month-bars"></div>
+        </div>
       </div>
 
-      <div id="goals-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-        <!-- Renderizado via JS -->
+      <!-- Composição -->
+      <div class="flex items-center justify-between gap-3 pt-1">
+        <h2 class="text-lg font-bold text-slate-900">Composição da Carteira</h2>
+        <button type="button" id="inv-manage-btn" class="text-xs font-semibold text-blue-600 hover:text-blue-700 cursor-pointer">Gerenciar carteiras</button>
+      </div>
+      <div id="inv-wallets" class="bg-white rounded-2xl border border-slate-200/90 shadow-sm divide-y divide-slate-100 overflow-hidden"></div>
+
+      <!-- Movimentações -->
+      <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm overflow-hidden">
+        <div class="px-5 py-4 border-b border-slate-100">
+          <h3 class="text-base font-bold text-slate-900">Movimentações das carteiras</h3>
+          <p class="text-xs text-slate-500">Atualizações de saldo e transferências para as receitas</p>
+        </div>
+        <div id="inv-history" class="divide-y divide-slate-100"></div>
       </div>
     </section>
 
@@ -723,9 +709,9 @@
       <span class="leading-tight">Lançamentos</span>
       <span id="nav-tx-badge-m" class="absolute top-1 left-1/2 ml-2 min-w-[16px] h-4 px-1 rounded-full bg-blue-600 text-white text-[9px] font-bold leading-4 text-center">0</span>
     </button>
-    <button type="button" data-tab="goals" class="tab-btn-m relative flex flex-col items-center justify-center gap-0.5 pt-2 pb-1.5 text-[10px] font-semibold text-slate-500 transition cursor-pointer">
-      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></svg>
-      <span class="leading-tight">Metas</span>
+    <button type="button" data-tab="investments" class="tab-btn-m relative flex flex-col items-center justify-center gap-0.5 pt-2 pb-1.5 text-[10px] font-semibold text-slate-500 transition cursor-pointer">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 17l6-6 4 4 8-8M15 7h6v6"/></svg>
+      <span class="leading-tight">Investir</span>
     </button>
     <button type="button" data-tab="reports" class="tab-btn-m relative flex flex-col items-center justify-center gap-0.5 pt-2 pb-1.5 text-[10px] font-semibold text-slate-500 transition cursor-pointer">
       <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 20V10m6 10V4m6 16v-7m4 7H2"/></svg>
@@ -963,71 +949,24 @@
     </div>
   </div>
 
-  <!-- ==================== MODAL: NOVA META ==================== -->
-  <div id="goal-modal" class="modal-backdrop" role="dialog" aria-modal="true">
+  <!-- ==================== MODAL: INVESTIMENTOS (saldo, transferência, carteiras) ==================== -->
+  <div id="inv-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="inv-modal-title">
     <div class="modal-card bg-white rounded-2xl max-w-md w-full shadow-2xl border border-slate-200 overflow-hidden">
       <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
-        <h3 class="text-base font-bold text-slate-900">Criar Nova Meta Financeira</h3>
-        <button type="button" id="close-goal-modal-btn" class="text-slate-400 hover:text-slate-700 p-1.5 rounded-lg cursor-pointer">
+        <div class="min-w-0">
+          <h3 id="inv-modal-title" class="text-base font-bold text-slate-900">Investimentos</h3>
+          <p id="inv-modal-subtitle" class="text-[11px] text-slate-500"></p>
+        </div>
+        <button type="button" id="close-inv-modal-btn" class="text-slate-400 hover:text-slate-700 p-1.5 rounded-lg cursor-pointer" aria-label="Fechar">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
         </button>
       </div>
-
-      <form id="goal-form" novalidate class="p-6 space-y-4">
-        <div id="goal-form-error" class="hidden p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold"></div>
-
-        <div>
-          <label for="goal-title" class="block text-xs font-semibold text-slate-700 mb-1">Nome da Meta *</label>
-          <input type="text" id="goal-title" placeholder="Ex: Viagem, Troca de Carro, Reserva..." class="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500" />
-        </div>
-
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label for="goal-target" class="block text-xs font-semibold text-slate-700 mb-1">Valor Alvo (R$) *</label>
-            <input type="text" inputmode="decimal" id="goal-target" placeholder="10.000,00" class="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500" />
-          </div>
-          <div>
-            <label for="goal-current" class="block text-xs font-semibold text-slate-700 mb-1">Valor Inicial (R$)</label>
-            <input type="text" inputmode="decimal" id="goal-current" placeholder="0,00" class="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500" />
-          </div>
-        </div>
-
-        <div>
-          <label for="goal-deadline" class="block text-xs font-semibold text-slate-700 mb-1">Prazo Estimado</label>
-          <input type="date" id="goal-deadline" class="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500" />
-        </div>
-
+      <form id="inv-form" novalidate class="p-6 space-y-4 max-h-[75vh] overflow-y-auto">
+        <div id="inv-form-error" class="hidden p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold"></div>
+        <div id="inv-form-body" class="space-y-4"></div>
         <div class="pt-3 flex items-center justify-end gap-2 border-t border-slate-100">
-          <button type="button" id="cancel-goal-modal-btn" class="px-4 py-2.5 text-xs font-semibold text-slate-600 hover:bg-slate-100 rounded-xl transition cursor-pointer">
-            Cancelar
-          </button>
-          <button type="submit" class="px-5 py-2.5 text-xs font-semibold text-white bg-slate-900 hover:bg-slate-800 rounded-xl shadow-sm transition cursor-pointer">
-            Criar Meta
-          </button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- ==================== MODAL: APORTE EM META ==================== -->
-  <div id="deposit-modal" class="modal-backdrop" role="dialog" aria-modal="true">
-    <div class="modal-card bg-white rounded-2xl max-w-sm w-full shadow-2xl border border-slate-200 overflow-hidden">
-      <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
-        <h3 id="deposit-modal-title" class="text-base font-bold text-slate-900">Registrar Aporte</h3>
-        <button type="button" id="close-deposit-modal-btn" class="text-slate-400 hover:text-slate-700 p-1.5 rounded-lg cursor-pointer">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
-        </button>
-      </div>
-      <form id="deposit-form" novalidate class="p-6 space-y-4">
-        <input type="hidden" id="deposit-goal-id" />
-        <div id="deposit-form-error" class="hidden p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold"></div>
-        <div>
-          <label for="deposit-amount" class="block text-xs font-semibold text-slate-700 mb-1">Valor do Aporte (R$) *</label>
-          <input type="text" inputmode="decimal" id="deposit-amount" placeholder="500,00" class="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500" />
-        </div>
-        <div class="flex justify-end gap-2 pt-2">
-          <button type="button" id="cancel-deposit-modal-btn" class="px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 rounded-xl cursor-pointer">Cancelar</button>
-          <button type="submit" class="px-4 py-2 text-xs font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl cursor-pointer">Confirmar Aporte</button>
+          <button type="button" id="cancel-inv-modal-btn" class="px-4 py-2.5 text-xs font-semibold text-slate-600 hover:bg-slate-100 rounded-xl transition cursor-pointer">Cancelar</button>
+          <button type="submit" id="inv-submit-btn" class="px-5 py-2.5 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-xl shadow-sm transition cursor-pointer">Salvar</button>
         </div>
       </form>
     </div>
@@ -1124,6 +1063,7 @@
           { id: 'salary', label: 'Salário', color: '#10b981' },
           { id: 'freelance', label: 'Freelance / Extra', color: '#059669' },
           { id: 'dividends', label: 'Rendimentos', color: '#14b8a6' },
+          { id: 'investment_redemption', label: 'Resgate de Investimentos', color: '#0891b2' },
           { id: 'other_income', label: 'Outras Receitas', color: '#22c55e' }
         ]
       };
@@ -1139,6 +1079,7 @@
         lastUpdatedAt: 0,
         transactions: [],
         goals: [],
+        investments: { wallets: [], records: [] },
         emergencyReserve: {
           monthlyCost: 0,
           months: 6,
@@ -1246,7 +1187,8 @@
             expense: (CATEGORIES.expense || []).filter(function (c) { return c.custom; }),
             income: (CATEGORIES.income || []).filter(function (c) { return c.custom; })
           },
-          categoryOverrides: buildCategoryOverrides()
+          categoryOverrides: buildCategoryOverrides(),
+          investments: state.investments
         };
       }
 
@@ -1417,7 +1359,8 @@
           categoryOverrides: {
             expense: (p.categoryOverrides && p.categoryOverrides.expense) || {},
             income: (p.categoryOverrides && p.categoryOverrides.income) || {}
-          }
+          },
+          investments: normalizeInvestments(p.investments)
         });
       }
       function detectUnsentChanges() {
@@ -1458,6 +1401,7 @@
       function mergePayloads(base, local, remote) {
         base = base || {};
         const co = function (p, k) { return (p && p.categoryOverrides && p.categoryOverrides[k]) || {}; };
+        const inv = function (p) { return normalizeInvestments(p && p.investments); };
         const cc = function (p, k) { return (p && p.customCategories && p.customCategories[k]) || []; };
         return {
           updatedAt: Date.now(),
@@ -1472,6 +1416,10 @@
           categoryOverrides: {
             expense: mergeKeys(co(base, 'expense'), co(local, 'expense'), co(remote, 'expense')),
             income: mergeKeys(co(base, 'income'), co(local, 'income'), co(remote, 'income'))
+          },
+          investments: {
+            wallets: mergeById(inv(base).wallets, inv(local).wallets, inv(remote).wallets),
+            records: mergeById(inv(base).records, inv(local).records, inv(remote).records)
           }
         };
       }
@@ -1560,6 +1508,7 @@
       // Salva o estado local e dispara sincronização automática quando aplicável
       function saveState() {
         if (lockEnabled && !isUnlocked) return;
+        reconcileInvestmentLinks();
         const ts = Date.now();
         state.lastUpdatedAt = ts;
         lastKnownRemoteUpdatedAt = Math.max(lastKnownRemoteUpdatedAt, ts);
@@ -1946,6 +1895,7 @@
             }
           }
           applyCategoryOverrides(payload.categoryOverrides);
+          state.investments = normalizeInvestments(payload.investments);
           if (payload.updatedAt) {
             state.lastUpdatedAt = Number(payload.updatedAt) || Date.now();
             lastKnownRemoteUpdatedAt = Math.max(lastKnownRemoteUpdatedAt, state.lastUpdatedAt);
@@ -2626,33 +2576,6 @@
         document.getElementById('transaction-modal').classList.remove('is-open');
       }
 
-      function openGoalModal() {
-        document.getElementById('goal-form-error').classList.add('hidden');
-        document.getElementById('goal-title').value = '';
-        document.getElementById('goal-target').value = '';
-        document.getElementById('goal-current').value = '';
-        document.getElementById('goal-deadline').value = '';
-        document.getElementById('goal-modal').classList.add('is-open');
-      }
-
-      function closeGoalModal() {
-        document.getElementById('goal-modal').classList.remove('is-open');
-      }
-
-      function openDepositModal(goalId) {
-        const goal = state.goals.find(function (g) { return g.id === goalId; });
-        if (!goal) return;
-        document.getElementById('deposit-form-error').classList.add('hidden');
-        document.getElementById('deposit-goal-id').value = goal.id;
-        document.getElementById('deposit-modal-title').textContent = 'Aporte: ' + goal.title;
-        document.getElementById('deposit-amount').value = '';
-        document.getElementById('deposit-modal').classList.add('is-open');
-      }
-
-      function closeDepositModal() {
-        document.getElementById('deposit-modal').classList.remove('is-open');
-      }
-
       function populateCategoryFilterDropdown() {
         const select = document.getElementById('filter-category');
         if (!select) return;
@@ -2987,68 +2910,511 @@
         showToast('Planilha CSV exportada!');
       }
 
-      function renderEmergencyReserve() {
-        const er = state.emergencyReserve || { monthlyCost: 0, months: 6, currentSaved: 0 };
-        const costInput = document.getElementById('er-monthly-cost');
-        const monthsSelect = document.getElementById('er-months');
-        const savedInput = document.getElementById('er-current-saved');
+      // ==================== INVESTIMENTOS ====================
+      // Carteiras (tipos de investimento) e registros: 'balance' = saldo informado na data,
+      // 'transfer' = valor transferido da carteira para as receitas (gera um lançamento de receita).
+      const DEFAULT_WALLETS = [
+        { id: 'w_renda_fixa', name: 'CDB, Renda Fixa e Estruturados', color: '#16a34a' },
+        { id: 'w_fundos', name: 'Fundos de Investimento', color: '#84cc16' },
+        { id: 'w_alternativos', name: 'Investimentos Alternativos', color: '#eab308' },
+        { id: 'w_acoes', name: 'Ações', color: '#f59e0b' }
+      ];
+      let invPeriod = 'month'; // 'month' | '12m' | 'year'
+      let invModalMode = null;
+      let invModalWalletId = null;
+      let invPendingWalletRemovals = [];
 
-        if (document.activeElement !== costInput) {
-          costInput.value = er.monthlyCost > 0 ? Number(er.monthlyCost).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '';
+      function normalizeInvestments(inv) {
+        const out = { wallets: [], records: [] };
+        if (inv && Array.isArray(inv.wallets) && inv.wallets.length) {
+          out.wallets = inv.wallets.filter(function (w) { return w && w.id && w.name; });
+        } else {
+          out.wallets = JSON.parse(JSON.stringify(DEFAULT_WALLETS));
         }
-        monthsSelect.value = String(er.months || 6);
-        if (document.activeElement !== savedInput) {
-          savedInput.value = er.currentSaved > 0 ? Number(er.currentSaved).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '';
+        if (inv && Array.isArray(inv.records)) {
+          out.records = inv.records.filter(function (r) { return r && r.id && r.walletId && r.date && (r.kind === 'balance' || r.kind === 'transfer'); });
         }
-
-        const target = (Number(er.monthlyCost) || 0) * (parseInt(er.months, 10) || 6);
-        const current = Number(er.currentSaved) || 0;
-        const pct = target > 0 ? Math.min(100, (current / target) * 100) : 0;
-        const remaining = Math.max(0, target - current);
-
-        document.getElementById('er-target-value').textContent = formatBRL(target);
-        document.getElementById('er-progress-pct').textContent = pct.toFixed(1).replace('.', ',') + '%';
-        document.getElementById('er-progress-bar').style.width = pct + '%';
-        document.getElementById('er-remaining-value').textContent = formatBRL(remaining);
+        return out;
+      }
+      function invRecordsSorted(walletId) {
+        return (state.investments.records || []).filter(function (r) { return !walletId || r.walletId === walletId; })
+          .slice().sort(function (a, b) {
+            if (a.date !== b.date) return a.date < b.date ? -1 : 1;
+            return (Number(a.at) || 0) - (Number(b.at) || 0);
+          });
+      }
+      function isoDate(d) {
+        return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+      }
+      function todayIso() { return isoDate(new Date()); }
+      function addDaysIso(iso, n) {
+        const p = iso.split('-').map(Number);
+        return isoDate(new Date(p[0], p[1] - 1, p[2] + n));
+      }
+      // Saldo da carteira ao fim do dia informado
+      function walletBalanceAt(walletId, dateIso) {
+        let bal = 0;
+        invRecordsSorted(walletId).forEach(function (r) {
+          if (r.date > dateIso) return;
+          if (r.kind === 'balance') bal = Number(r.amount) || 0;
+          else bal -= Number(r.amount) || 0;
+        });
+        return bal;
+      }
+      function totalBalanceAt(dateIso) {
+        return state.investments.wallets.reduce(function (acc, w) { return acc + walletBalanceAt(w.id, dateIso); }, 0);
+      }
+      // Rendimento de uma carteira entre start e end (inclusive):
+      // saldo final - saldo inicial + transferências feitas no período.
+      // Se a carteira ainda não tinha saldo antes do período, a base é o primeiro saldo informado nele.
+      function walletGain(walletId, startIso, endIso) {
+        const recs = invRecordsSorted(walletId);
+        const hasBefore = recs.some(function (r) { return r.date < startIso; });
+        let base = 0;
+        let flows = 0;
+        let started = hasBefore;
+        if (hasBefore) base = walletBalanceAt(walletId, addDaysIso(startIso, -1));
+        recs.forEach(function (r) {
+          if (r.date < startIso || r.date > endIso) return;
+          if (!started) {
+            if (r.kind === 'balance') { started = true; base = Number(r.amount) || 0; }
+            return;
+          }
+          if (r.kind === 'transfer') flows += Number(r.amount) || 0;
+        });
+        if (!started) return { gain: 0, base: 0 };
+        return { gain: walletBalanceAt(walletId, endIso) - base + flows, base: base };
+      }
+      function totalGain(startIso, endIso) {
+        let gain = 0, base = 0;
+        state.investments.wallets.forEach(function (w) {
+          const g = walletGain(w.id, startIso, endIso);
+          gain += g.gain; base += g.base;
+        });
+        return { gain: gain, base: base, pct: base > 0 ? (gain / base) * 100 : 0 };
+      }
+      function monthBounds(y, m) {
+        const start = isoDate(new Date(y, m, 1));
+        let end = isoDate(new Date(y, m + 1, 0));
+        const t = todayIso();
+        if (end > t) end = t;
+        return { start: start, end: end };
+      }
+      function formatCompactBRL(v) {
+        const a = Math.abs(v);
+        if (a >= 1e6) return 'R$ ' + (v / 1e6).toLocaleString('pt-BR', { maximumFractionDigits: 1 }) + ' mi';
+        if (a >= 1e3) return 'R$ ' + (v / 1e3).toLocaleString('pt-BR', { maximumFractionDigits: 1 }) + ' mil';
+        return formatBRL(v);
+      }
+      function monthShort(y, m) {
+        const s = new Date(y, m, 1).toLocaleDateString('pt-BR', { month: 'short' }).replace('.', '');
+        return s.charAt(0).toUpperCase() + s.slice(1);
       }
 
-      function renderGoals() {
-        const grid = document.getElementById('goals-grid');
-        if (!state.goals.length) {
-          grid.innerHTML =
-            '<div class="col-span-full bg-white rounded-2xl p-8 border border-slate-200/90 text-center">' +
-              '<p class="text-sm font-bold text-slate-800">Nenhuma meta cadastrada ainda</p>' +
-              '<p class="text-xs text-slate-500 mt-1">Clique em "+ Nova Meta" para definir objetivos como viagem ou reserva.</p>' +
-            '</div>';
-          return;
+      function getInvPeriodRange() {
+        const y = state.currentYear, m = state.currentMonth;
+        if (invPeriod === 'month') {
+          const b = monthBounds(y, m);
+          return { start: b.start, end: b.end, label: new Date(y, m, 1).toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' }) };
+        }
+        if (invPeriod === 'year') {
+          const end = isoDate(new Date(y, 11, 31)) > todayIso() ? todayIso() : isoDate(new Date(y, 11, 31));
+          return { start: y + '-01-01', end: end, label: String(y) };
+        }
+        const e = new Date(y, m + 1, 0);
+        const endIso = isoDate(e) > todayIso() ? todayIso() : isoDate(e);
+        return { start: isoDate(new Date(y, m - 11, 1)), end: endIso, label: 'últimos 12 meses' };
+      }
+
+      function renderInvestments() {
+        if (!state.investments || !Array.isArray(state.investments.wallets) || !state.investments.wallets.length) {
+          state.investments = normalizeInvestments(state.investments);
+        }
+        const inv = state.investments;
+        const t = todayIso();
+        const total = totalBalanceAt(t);
+        document.getElementById('inv-total').textContent = formatBRL(total);
+        const lastRec = invRecordsSorted().filter(function (r) { return r.kind === 'balance'; }).pop();
+        document.getElementById('inv-updated').textContent = lastRec
+          ? 'Última atualização de saldo: ' + formatDateBR(lastRec.date)
+          : 'Toque em "Atualizar saldos" e informe o saldo de cada carteira';
+
+        // Chips de período
+        const monthLabel = new Date(state.currentYear, state.currentMonth, 1).toLocaleDateString('pt-BR', { month: 'long' });
+        const chips = [
+          { id: 'month', label: monthLabel.charAt(0).toUpperCase() + monthLabel.slice(1) },
+          { id: '12m', label: 'Últimos 12 meses' },
+          { id: 'year', label: String(state.currentYear) }
+        ];
+        document.getElementById('inv-period-chips').innerHTML = chips.map(function (c) {
+          const on = c.id === invPeriod;
+          return '<button type="button" data-inv-period="' + c.id + '" class="shrink-0 px-4 py-2 rounded-xl text-sm font-semibold border transition cursor-pointer ' +
+            (on ? 'bg-slate-900 text-white border-slate-900' : 'bg-white text-slate-700 border-slate-300 hover:border-slate-500') + '">' + c.label + '</button>';
+        }).join('');
+
+        // Rendimento do período
+        const range = getInvPeriodRange();
+        const g = totalGain(range.start, range.end);
+        const gainEl = document.getElementById('inv-gain');
+        const up = g.gain >= 0;
+        gainEl.textContent = (up ? '↑ ' : '↓ ') + formatBRL(Math.abs(g.gain));
+        gainEl.className = 'text-2xl sm:text-3xl font-extrabold tracking-tight tabular-nums ' + (up ? 'text-emerald-700' : 'text-rose-600');
+        document.getElementById('inv-gain-sub').textContent = g.base > 0
+          ? 'Rendeu ' + g.pct.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '% em ' + range.label
+          : 'Sem saldo informado em ' + range.label;
+
+        // Série do gráfico de linha
+        const points = [];
+        if (invPeriod === 'month') {
+          document.getElementById('inv-line-title').textContent = 'Evolução diária do saldo';
+          let d = range.start;
+          while (d <= range.end) { points.push({ label: formatDateBR(d).slice(0, 5), full: formatDateBR(d), value: totalBalanceAt(d) }); d = addDaysIso(d, 1); }
+        } else {
+          document.getElementById('inv-line-title').textContent = 'Evolução mensal do saldo (fim de cada mês)';
+          const p0 = range.start.split('-').map(Number);
+          for (let i = 0; i < 12; i++) {
+            const dt = new Date(p0[0], p0[1] - 1 + i, 1);
+            const b = monthBounds(dt.getFullYear(), dt.getMonth());
+            if (b.start > range.end) break;
+            points.push({ label: monthShort(dt.getFullYear(), dt.getMonth()), full: monthShort(dt.getFullYear(), dt.getMonth()) + '/' + dt.getFullYear(), value: totalBalanceAt(b.end) });
+          }
+        }
+        renderInvLineChart(points);
+
+        // Barras de rendimento mensal (12 meses ou ano)
+        const barsBlock = document.getElementById('inv-bars-block');
+        if (invPeriod === 'month') {
+          barsBlock.classList.add('hidden');
+        } else {
+          barsBlock.classList.remove('hidden');
+          const p0 = range.start.split('-').map(Number);
+          const bars = [];
+          for (let i = 0; i < 12; i++) {
+            const dt = new Date(p0[0], p0[1] - 1 + i, 1);
+            const b = monthBounds(dt.getFullYear(), dt.getMonth());
+            if (b.start > range.end) break;
+            const mg = totalGain(b.start, b.end);
+            bars.push({ label: monthShort(dt.getFullYear(), dt.getMonth()), value: mg.gain, pct: mg.pct, base: mg.base });
+          }
+          renderInvMonthBars(bars);
         }
 
-        grid.innerHTML = state.goals.map(function (g) {
-          const target = Number(g.target) || 1;
-          const current = Number(g.current) || 0;
-          const pct = Math.min(100, (current / target) * 100);
+        // Composição
+        const walletsEl = document.getElementById('inv-wallets');
+        const mb = monthBounds(state.currentYear, state.currentMonth);
+        walletsEl.innerHTML = inv.wallets.map(function (w) {
+          const bal = walletBalanceAt(w.id, t);
+          const pct = total > 0 ? (bal / total) * 100 : 0;
+          const r = 22, circ = 2 * Math.PI * r;
+          const wg = walletGain(w.id, mb.start, mb.end);
           return (
-            '<div class="bg-white rounded-2xl p-5 border border-slate-200/90 shadow-sm flex flex-col justify-between gap-4">' +
-              '<div>' +
-                '<div class="flex items-start justify-between gap-2">' +
-                  '<h3 class="text-base font-bold text-slate-900">' + escapeHtml(g.title) + '</h3>' +
-                  '<button type="button" data-del-goal="' + g.id + '" class="text-xs font-semibold text-rose-600 hover:text-rose-700 cursor-pointer">Excluir</button>' +
-                '</div>' +
-                (g.deadline ? '<p class="text-xs text-slate-400 mt-0.5">Prazo: ' + formatDateBR(g.deadline) + '</p>' : '') +
-                '<div class="mt-4">' +
-                  '<div class="flex justify-between text-xs font-semibold mb-1.5">' +
-                    '<span class="text-slate-700">' + formatBRL(current) + '</span>' +
-                    '<span class="text-slate-500">de ' + formatBRL(target) + ' (' + pct.toFixed(0) + '%)</span>' +
-                  '</div>' +
-                  '<div class="w-full bg-slate-100 h-2.5 rounded-full overflow-hidden">' +
-                    '<div class="bg-blue-600 h-2.5 rounded-full transition-all duration-300" style="width:' + pct + '%"></div>' +
-                  '</div>' +
+            '<div class="px-4 sm:px-5 py-4 flex items-center gap-4">' +
+              '<div class="relative w-16 h-16 shrink-0">' +
+                '<svg viewBox="0 0 56 56" class="w-16 h-16 -rotate-90">' +
+                  '<circle cx="28" cy="28" r="' + r + '" fill="none" stroke="#e2e8f0" stroke-width="6"/>' +
+                  '<circle cx="28" cy="28" r="' + r + '" fill="none" stroke="' + w.color + '" stroke-width="6" stroke-linecap="round" stroke-dasharray="' + (circ * pct / 100).toFixed(2) + ' ' + circ.toFixed(2) + '"/>' +
+                '</svg>' +
+                '<span class="absolute inset-0 flex items-center justify-center text-[11px] font-semibold text-slate-700 tabular-nums">' + pct.toLocaleString('pt-BR', { maximumFractionDigits: 1 }) + '%</span>' +
+              '</div>' +
+              '<div class="min-w-0 flex-1">' +
+                '<p class="text-sm font-bold text-slate-800 truncate">' + escapeHtml(w.name) + '</p>' +
+                '<p class="text-base font-semibold text-slate-700 tabular-nums">' + formatBRL(bal) + '</p>' +
+                (wg.base > 0
+                  ? '<p class="text-[11px] ' + (wg.gain >= 0 ? 'text-emerald-700' : 'text-rose-600') + ' tabular-nums">' + (wg.gain >= 0 ? '↑ ' : '↓ ') + formatBRL(Math.abs(wg.gain)) + ' no mês</p>'
+                  : '<p class="text-[11px] text-slate-400">Sem rendimento calculado no mês</p>') +
+                '<div class="flex flex-wrap gap-2 mt-2">' +
+                  '<button type="button" data-inv-balance="' + w.id + '" class="px-3 py-1.5 text-xs font-semibold text-blue-700 bg-blue-50 hover:bg-blue-100 rounded-lg transition cursor-pointer">Atualizar saldo</button>' +
+                  '<button type="button" data-inv-transfer="' + w.id + '" class="px-3 py-1.5 text-xs font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 rounded-lg transition cursor-pointer">Transferir</button>' +
                 '</div>' +
               '</div>' +
-              '<button type="button" data-deposit-goal="' + g.id + '" class="w-full py-2 text-xs font-bold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 rounded-xl transition cursor-pointer">+ Registrar Aporte</button>' +
             '</div>'
           );
+        }).join('') || '<p class="p-6 text-center text-xs text-slate-500">Nenhuma carteira. Use "Gerenciar carteiras" para criar.</p>';
+
+        // Histórico
+        const hist = invRecordsSorted().slice().reverse().slice(0, 15);
+        const histEl = document.getElementById('inv-history');
+        histEl.innerHTML = hist.length ? hist.map(function (r) {
+          const w = inv.wallets.find(function (x) { return x.id === r.walletId; });
+          const isT = r.kind === 'transfer';
+          return (
+            '<div class="px-4 sm:px-5 py-3 flex items-center justify-between gap-3">' +
+              '<div class="min-w-0">' +
+                '<p class="text-sm font-semibold text-slate-800 truncate">' + (isT ? 'Transferido para receitas' : 'Saldo atualizado') + '</p>' +
+                '<p class="text-xs text-slate-500 truncate">' + formatDateBR(r.date) + ' • ' + escapeHtml(w ? w.name : 'Carteira removida') + '</p>' +
+              '</div>' +
+              '<div class="flex items-center gap-3 shrink-0">' +
+                '<span class="text-sm font-bold tabular-nums ' + (isT ? 'text-emerald-600' : 'text-slate-700') + '">' + (isT ? '→ ' : '') + formatBRL(r.amount) + '</span>' +
+                '<button type="button" data-inv-del="' + r.id + '" class="text-[11px] font-semibold text-rose-600 hover:text-rose-700 cursor-pointer">Excluir</button>' +
+              '</div>' +
+            '</div>'
+          );
+        }).join('') : '<p class="p-6 text-center text-xs text-slate-500">Nenhuma movimentação ainda.</p>';
+      }
+
+      // Gráfico de linha (SVG) com marcador ao tocar/passar o mouse
+      function renderInvLineChart(points) {
+        const el = document.getElementById('inv-line-chart');
+        if (!points.length || points.every(function (p) { return !p.value; })) {
+          el.innerHTML = '<div class="h-40 flex items-center justify-center rounded-xl bg-slate-50 text-xs text-slate-400">Sem saldos informados neste período</div>';
+          return;
+        }
+        // Desenha na largura real da tela para o texto não ficar miúdo no celular
+        const W = Math.max(280, Math.round(el.clientWidth || 340)), H = W < 500 ? 190 : 230, padL = 58, padR = 10, padT = 12, padB = 24;
+        const vals = points.map(function (p) { return p.value; });
+        let min = Math.min.apply(null, vals), max = Math.max.apply(null, vals);
+        if (max === min) { max = max * 1.01 + 1; min = min * 0.99; }
+        const span = max - min; min -= span * 0.08; max += span * 0.08;
+        const x = function (i) { return padL + (points.length === 1 ? (W - padL - padR) / 2 : i * (W - padL - padR) / (points.length - 1)); };
+        const y = function (v) { return padT + (1 - (v - min) / (max - min)) * (H - padT - padB); };
+        const path = points.map(function (p, i) { return (i ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(p.value).toFixed(1); }).join(' ');
+        const area = path + ' L' + x(points.length - 1).toFixed(1) + ' ' + (H - padB) + ' L' + x(0).toFixed(1) + ' ' + (H - padB) + ' Z';
+        let grid = '';
+        for (let k = 0; k <= 3; k++) {
+          const v = min + (max - min) * k / 3;
+          const yy = y(v).toFixed(1);
+          grid += '<line x1="' + padL + '" x2="' + (W - padR) + '" y1="' + yy + '" y2="' + yy + '" stroke="#e2e8f0" stroke-width="1"/>' +
+            '<text x="' + (padL - 8) + '" y="' + (Number(yy) + 4) + '" text-anchor="end" font-size="11" fill="#94a3b8">' + formatCompactBRL(v).replace('R$ ', '') + '</text>';
+        }
+        const lastI = points.length - 1;
+        el.innerHTML =
+          '<svg viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" height="' + H + '" class="block max-w-full h-auto touch-pan-y">' +
+            '<defs><linearGradient id="invArea" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#f97316" stop-opacity="0.25"/><stop offset="100%" stop-color="#f97316" stop-opacity="0"/></linearGradient></defs>' +
+            grid +
+            '<path d="' + area + '" fill="url(#invArea)"/>' +
+            '<path d="' + path + '" fill="none" stroke="#f97316" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>' +
+            '<text x="' + x(0) + '" y="' + (H - 6) + '" font-size="11" fill="#94a3b8">' + points[0].label + '</text>' +
+            '<text x="' + x(lastI) + '" y="' + (H - 6) + '" font-size="11" fill="#94a3b8" text-anchor="end">' + points[lastI].label + '</text>' +
+            '<g id="inv-cursor" style="display:none"><line id="inv-cursor-line" y1="' + padT + '" y2="' + (H - padB) + '" stroke="#64748b" stroke-dasharray="4 4"/><circle id="inv-cursor-dot" r="5" fill="#f97316" stroke="#fff" stroke-width="2"/></g>' +
+            '<rect id="inv-hit" x="' + padL + '" y="0" width="' + (W - padL - padR) + '" height="' + H + '" fill="transparent"/>' +
+          '</svg>' +
+          '<div id="inv-tip" class="hidden absolute top-0 -translate-x-1/2 px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 shadow text-[11px] font-semibold text-slate-800 whitespace-nowrap pointer-events-none"></div>';
+        const svg = el.querySelector('svg');
+        const tip = document.getElementById('inv-tip');
+        const show = function (clientX) {
+          const rect = svg.getBoundingClientRect();
+          const sx = (clientX - rect.left) * (W / rect.width);
+          let i = Math.round((sx - padL) / ((W - padL - padR) / Math.max(1, points.length - 1)));
+          i = Math.max(0, Math.min(points.length - 1, i));
+          const cx = x(i), cy = y(points[i].value);
+          document.getElementById('inv-cursor').style.display = '';
+          document.getElementById('inv-cursor-line').setAttribute('x1', cx);
+          document.getElementById('inv-cursor-line').setAttribute('x2', cx);
+          document.getElementById('inv-cursor-dot').setAttribute('cx', cx);
+          document.getElementById('inv-cursor-dot').setAttribute('cy', cy);
+          tip.textContent = points[i].full + ' • ' + formatBRL(points[i].value);
+          tip.classList.remove('hidden');
+          const px = cx * rect.width / W;
+          tip.style.left = Math.max(70, Math.min(rect.width - 70, px)) + 'px';
+        };
+        svg.addEventListener('pointermove', function (e) { show(e.clientX); });
+        svg.addEventListener('pointerdown', function (e) { show(e.clientX); });
+        svg.addEventListener('pointerleave', function () {
+          document.getElementById('inv-cursor').style.display = 'none';
+          tip.classList.add('hidden');
+        });
+      }
+
+      function renderInvMonthBars(bars) {
+        const el = document.getElementById('inv-month-bars');
+        if (!bars.some(function (b) { return b.base > 0; })) {
+          el.innerHTML = '<div class="h-24 flex items-center justify-center rounded-xl bg-slate-50 text-xs text-slate-400">Informe saldos em meses diferentes para ver o rendimento mensal</div>';
+          return;
+        }
+        const maxAbs = Math.max.apply(null, bars.map(function (b) { return Math.abs(b.value); }).concat([1]));
+        el.innerHTML = '<div class="flex items-end justify-between gap-1 h-32 border-b border-slate-200">' + bars.map(function (b) {
+          const h = Math.max(2, Math.round(Math.abs(b.value) / maxAbs * 110));
+          return '<div class="flex-1 min-w-0 flex flex-col items-center justify-end h-full" title="' + b.label + ': ' + formatBRL(b.value) + (b.base > 0 ? ' (' + b.pct.toFixed(2).replace('.', ',') + '%)' : '') + '">' +
+            '<div class="w-full max-w-[22px] rounded-t-md ' + (b.value >= 0 ? 'bg-emerald-500' : 'bg-rose-500') + '" style="height:' + h + 'px"></div>' +
+          '</div>';
+        }).join('') + '</div>' +
+        '<div class="flex justify-between gap-1 mt-1">' + bars.map(function (b) {
+          return '<span class="flex-1 min-w-0 text-center text-[10px] font-semibold text-slate-500 truncate">' + b.label + '</span>';
+        }).join('') + '</div>';
+      }
+
+      // ---- Janela de ações ----
+      function invWalletOptions(selectedId) {
+        return state.investments.wallets.map(function (w) {
+          return '<option value="' + w.id + '"' + (w.id === selectedId ? ' selected' : '') + '>' + escapeHtml(w.name) + '</option>';
         }).join('');
+      }
+      const INV_INPUT = 'w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500';
+      function moneyStr(v) { return Number(v || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+
+      function openInvModal(mode, walletId) {
+        if (!state.investments.wallets.length) state.investments = normalizeInvestments(state.investments);
+        invModalMode = mode;
+        invModalWalletId = walletId || null;
+        invPendingWalletRemovals = [];
+        const title = document.getElementById('inv-modal-title');
+        const sub = document.getElementById('inv-modal-subtitle');
+        const body = document.getElementById('inv-form-body');
+        const submit = document.getElementById('inv-submit-btn');
+        document.getElementById('inv-form-error').classList.add('hidden');
+        const t = todayIso();
+        if (mode === 'balance') {
+          title.textContent = 'Atualizar saldo';
+          sub.textContent = 'Informe o saldo da carteira na data (como aparece no banco)';
+          submit.textContent = 'Salvar saldo';
+          body.innerHTML =
+            '<div><label class="block text-xs font-semibold text-slate-700 mb-1" for="inv-wallet">Carteira</label><select id="inv-wallet" class="' + INV_INPUT + '">' + invWalletOptions(walletId) + '</select></div>' +
+            '<div class="grid grid-cols-2 gap-3">' +
+              '<div><label class="block text-xs font-semibold text-slate-700 mb-1" for="inv-amount">Saldo (R$)</label><input type="text" inputmode="decimal" id="inv-amount" class="' + INV_INPUT + '" value="' + moneyStr(walletBalanceAt(walletId, t)) + '"/></div>' +
+              '<div><label class="block text-xs font-semibold text-slate-700 mb-1" for="inv-date">Data</label><input type="date" id="inv-date" class="' + INV_INPUT + '" value="' + t + '"/></div>' +
+            '</div>';
+        } else if (mode === 'all') {
+          title.textContent = 'Atualizar saldos';
+          sub.textContent = 'Copie os saldos do app do banco. Só os valores alterados são salvos.';
+          submit.textContent = 'Salvar saldos';
+          body.innerHTML =
+            '<div><label class="block text-xs font-semibold text-slate-700 mb-1" for="inv-date">Data</label><input type="date" id="inv-date" class="' + INV_INPUT + '" value="' + t + '"/></div>' +
+            state.investments.wallets.map(function (w) {
+              return '<div><label class="block text-xs font-semibold text-slate-700 mb-1" for="inv-all-' + w.id + '">' + escapeHtml(w.name) + '</label>' +
+                '<input type="text" inputmode="decimal" id="inv-all-' + w.id + '" data-orig="' + moneyStr(walletBalanceAt(w.id, t)) + '" class="' + INV_INPUT + '" value="' + moneyStr(walletBalanceAt(w.id, t)) + '"/></div>';
+            }).join('');
+        } else if (mode === 'transfer') {
+          title.textContent = 'Transferir para receitas';
+          sub.textContent = 'O valor sai da carteira e entra como receita nos Lançamentos e Relatórios';
+          submit.textContent = 'Transferir';
+          body.innerHTML =
+            '<div><label class="block text-xs font-semibold text-slate-700 mb-1" for="inv-wallet">Carteira de origem</label><select id="inv-wallet" class="' + INV_INPUT + '">' + invWalletOptions(walletId) + '</select>' +
+              '<p id="inv-available" class="text-[11px] text-slate-500 mt-1"></p></div>' +
+            '<div class="grid grid-cols-2 gap-3">' +
+              '<div><label class="block text-xs font-semibold text-slate-700 mb-1" for="inv-amount">Valor (R$)</label><input type="text" inputmode="decimal" id="inv-amount" placeholder="0,00" class="' + INV_INPUT + '"/></div>' +
+              '<div><label class="block text-xs font-semibold text-slate-700 mb-1" for="inv-date">Data</label><input type="date" id="inv-date" class="' + INV_INPUT + '" value="' + t + '"/></div>' +
+            '</div>' +
+            '<div><label class="block text-xs font-semibold text-slate-700 mb-1" for="inv-desc">Descrição <span class="font-normal text-slate-400">(opcional)</span></label><input type="text" id="inv-desc" placeholder="Ex: Resgate para pagar contas" class="' + INV_INPUT + '"/></div>';
+          const updAvail = function () {
+            const wid = document.getElementById('inv-wallet').value;
+            document.getElementById('inv-available').textContent = 'Disponível: ' + formatBRL(walletBalanceAt(wid, document.getElementById('inv-date').value || t));
+          };
+          setTimeout(function () {
+            document.getElementById('inv-wallet').addEventListener('change', updAvail);
+            document.getElementById('inv-date').addEventListener('change', updAvail);
+            updAvail();
+          }, 0);
+        } else if (mode === 'wallets') {
+          title.textContent = 'Gerenciar carteiras';
+          sub.textContent = 'Renomeie, mude a cor, crie ou remova carteiras';
+          submit.textContent = 'Salvar carteiras';
+          body.innerHTML = state.investments.wallets.map(function (w) {
+            const hasRecs = state.investments.records.some(function (r) { return r.walletId === w.id; });
+            return '<div class="flex items-center gap-2" data-wallet-row="' + w.id + '">' +
+              '<input type="color" value="' + w.color + '" data-w-color class="w-9 h-9 rounded-lg cursor-pointer border border-slate-200 bg-white p-0.5 shrink-0"/>' +
+              '<input type="text" maxlength="50" value="' + escapeHtml(w.name) + '" data-w-name class="' + INV_INPUT + '"/>' +
+              (hasRecs
+                ? '<span class="text-[10px] text-slate-400 w-14 text-center shrink-0" title="Tem movimentações">Em uso</span>'
+                : '<button type="button" data-w-remove="' + w.id + '" class="text-[11px] font-semibold text-rose-600 w-14 shrink-0 cursor-pointer">Remover</button>') +
+            '</div>';
+          }).join('') +
+            '<div class="pt-2 border-t border-slate-100"><label class="block text-xs font-semibold text-slate-700 mb-1" for="inv-new-wallet">Nova carteira</label>' +
+            '<input type="text" maxlength="50" id="inv-new-wallet" placeholder="Ex: Previdência, Tesouro Direto, Cripto..." class="' + INV_INPUT + '"/></div>';
+        }
+        document.getElementById('inv-modal').classList.add('is-open');
+      }
+      function closeInvModal() {
+        document.getElementById('inv-modal').classList.remove('is-open');
+        invModalMode = null;
+      }
+      function invError(msg) {
+        const box = document.getElementById('inv-form-error');
+        box.textContent = msg;
+        box.classList.remove('hidden');
+      }
+      function newInvId(prefix) { return prefix + '-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6); }
+
+      function submitInvModal() {
+        const t = todayIso();
+        if (invModalMode === 'balance') {
+          const wid = document.getElementById('inv-wallet').value;
+          const amount = parseMonetaryInput(document.getElementById('inv-amount').value);
+          const date = document.getElementById('inv-date').value;
+          if (!date || date > t) return invError('Informe uma data válida (até hoje).');
+          if (isNaN(amount) || amount < 0) return invError('Informe um saldo válido (ex: 421.428,79).');
+          state.investments.records.push({ id: newInvId('inv'), walletId: wid, kind: 'balance', date: date, amount: amount, at: Date.now() });
+          showToast('Saldo atualizado!');
+        } else if (invModalMode === 'all') {
+          const date = document.getElementById('inv-date').value;
+          if (!date || date > t) return invError('Informe uma data válida (até hoje).');
+          let changed = 0, bad = false;
+          state.investments.wallets.forEach(function (w) {
+            const inp = document.getElementById('inv-all-' + w.id);
+            if (!inp) return;
+            const v = parseMonetaryInput(inp.value);
+            if (isNaN(v) || v < 0) { bad = true; return; }
+            const current = walletBalanceAt(w.id, date);
+            const hasAny = state.investments.records.some(function (r) { return r.walletId === w.id; });
+            if (Math.abs(v - current) > 0.004 || (!hasAny && v > 0)) {
+              state.investments.records.push({ id: newInvId('inv'), walletId: w.id, kind: 'balance', date: date, amount: v, at: Date.now() + changed });
+              changed++;
+            }
+          });
+          if (bad) return invError('Há um saldo inválido. Use o formato 421.428,79.');
+          showToast(changed ? changed + (changed === 1 ? ' saldo atualizado!' : ' saldos atualizados!') : 'Nenhum saldo foi alterado.');
+        } else if (invModalMode === 'transfer') {
+          const wid = document.getElementById('inv-wallet').value;
+          const amount = parseMonetaryInput(document.getElementById('inv-amount').value);
+          const date = document.getElementById('inv-date').value;
+          const desc = document.getElementById('inv-desc').value.trim();
+          if (!date || date > t) return invError('Informe uma data válida (até hoje).');
+          if (isNaN(amount) || amount <= 0) return invError('Informe um valor maior que zero.');
+          const avail = walletBalanceAt(wid, date);
+          if (amount > avail + 0.004) return invError('Valor maior que o saldo disponível na carteira (' + formatBRL(avail) + '). Atualize o saldo da carteira se necessário.');
+          const w = state.investments.wallets.find(function (x) { return x.id === wid; });
+          const recId = newInvId('inv');
+          const txId = 'tx-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6);
+          state.transactions.push({
+            id: txId, type: 'income', description: desc || ('Resgate — ' + (w ? w.name : 'Investimentos')),
+            amount: amount, date: date, category: 'investment_redemption', bucket: 'essential',
+            note: 'Transferência da carteira ' + (w ? w.name : ''), invRecordId: recId
+          });
+          state.investments.records.push({ id: recId, walletId: wid, kind: 'transfer', date: date, amount: amount, at: Date.now(), txId: txId });
+          showToast('Transferido ' + formatBRL(amount) + ' para as receitas!');
+        } else if (invModalMode === 'wallets') {
+          const rows = document.querySelectorAll('[data-wallet-row]');
+          if (!rows.length) return invError('Mantenha pelo menos uma carteira.');
+          const names = [];
+          let bad = '';
+          rows.forEach(function (row) {
+            const id = row.getAttribute('data-wallet-row');
+            const name = row.querySelector('[data-w-name]').value.trim();
+            const color = row.querySelector('[data-w-color]').value;
+            if (!name) bad = 'Toda carteira precisa de um nome.';
+            if (names.indexOf(name.toLowerCase()) !== -1) bad = 'Há carteiras com o mesmo nome.';
+            names.push(name.toLowerCase());
+            const w = state.investments.wallets.find(function (x) { return x.id === id; });
+            if (w) { w.name = name; w.color = color; }
+          });
+          const nn = document.getElementById('inv-new-wallet').value.trim();
+          if (nn) {
+            if (names.indexOf(nn.toLowerCase()) !== -1) bad = 'Já existe uma carteira com esse nome.';
+            else {
+              const used = new Set(state.investments.wallets.map(function (w) { return String(w.color).toLowerCase(); }));
+              state.investments.wallets.push({ id: newInvId('w'), name: nn, color: nextFreeColor(used) });
+            }
+          }
+          if (bad) return invError(bad);
+          state.investments.wallets = state.investments.wallets.filter(function (w) { return invPendingWalletRemovals.indexOf(w.id) === -1; });
+          showToast('Carteiras salvas!');
+        }
+        saveState();
+        closeInvModal();
+        renderAll();
+      }
+
+      // Mantém transferências e lançamentos de receita vinculados:
+      // lançamento excluído => transferência removida; lançamento editado => valor/data atualizados.
+      function reconcileInvestmentLinks() {
+        if (!state.investments || !Array.isArray(state.investments.records)) return;
+        state.investments.records = state.investments.records.filter(function (r) {
+          if (r.kind !== 'transfer' || !r.txId) return true;
+          const tx = state.transactions.find(function (x) { return x.id === r.txId; });
+          if (!tx) return false;
+          r.amount = Number(tx.amount) || r.amount;
+          r.date = tx.date || r.date;
+          return true;
+        });
       }
 
       function renderBankStatement() {
@@ -3346,10 +3712,7 @@
         renderPeriodHeader();
         renderDashboard();
         if (state.activeTab === 'transactions') renderTransactionsTable();
-        if (state.activeTab === 'goals') {
-          renderEmergencyReserve();
-          renderGoals();
-        }
+        if (state.activeTab === 'investments') renderInvestments();
         if (state.activeTab === 'reports') renderReports();
         if (state.activeTab === 'categories') renderCategoriesTab();
       }
@@ -3803,10 +4166,6 @@
         // Fechar Modais
         document.getElementById('close-tx-modal-btn').addEventListener('click', closeTransactionModal);
         document.getElementById('cancel-tx-modal-btn').addEventListener('click', closeTransactionModal);
-        document.getElementById('close-goal-modal-btn').addEventListener('click', closeGoalModal);
-        document.getElementById('cancel-goal-modal-btn').addEventListener('click', closeGoalModal);
-        document.getElementById('close-deposit-modal-btn').addEventListener('click', closeDepositModal);
-        document.getElementById('cancel-deposit-modal-btn').addEventListener('click', closeDepositModal);
 
         document.querySelectorAll('.modal-backdrop').forEach(function (backdrop) {
           backdrop.addEventListener('click', function (e) {
@@ -3962,90 +4321,43 @@
           showToast('Todos os lançamentos foram apagados.');
         });
 
-        // Reserva de Emergência
-        ['er-monthly-cost', 'er-months', 'er-current-saved'].forEach(function (elId) {
-          document.getElementById(elId).addEventListener('input', function () {
-            const cost = parseMonetaryInput(document.getElementById('er-monthly-cost').value);
-            const months = parseInt(document.getElementById('er-months').value, 10) || 6;
-            const saved = parseMonetaryInput(document.getElementById('er-current-saved').value);
-            state.emergencyReserve = {
-              monthlyCost: !isNaN(cost) && cost >= 0 ? cost : 0,
-              months: months,
-              currentSaved: !isNaN(saved) && saved >= 0 ? saved : 0
-            };
+        // Investimentos
+        document.getElementById('inv-update-all-btn').addEventListener('click', function () { openInvModal('all'); });
+        document.getElementById('inv-manage-btn').addEventListener('click', function () { openInvModal('wallets'); });
+        document.getElementById('close-inv-modal-btn').addEventListener('click', closeInvModal);
+        document.getElementById('cancel-inv-modal-btn').addEventListener('click', closeInvModal);
+        document.getElementById('inv-form').addEventListener('submit', function (e) { e.preventDefault(); submitInvModal(); });
+        document.getElementById('inv-form').addEventListener('click', function (e) {
+          const rm = e.target.closest('[data-w-remove]');
+          if (!rm) return;
+          const id = rm.getAttribute('data-w-remove');
+          if (document.querySelectorAll('[data-wallet-row]').length <= 1) { invError('Mantenha pelo menos uma carteira.'); return; }
+          invPendingWalletRemovals.push(id);
+          const row = document.querySelector('[data-wallet-row="' + id + '"]');
+          if (row) row.remove();
+        });
+        document.getElementById('tab-investments').addEventListener('click', function (e) {
+          const chip = e.target.closest('[data-inv-period]');
+          if (chip) { invPeriod = chip.getAttribute('data-inv-period'); renderInvestments(); return; }
+          const b = e.target.closest('[data-inv-balance]');
+          if (b) { openInvModal('balance', b.getAttribute('data-inv-balance')); return; }
+          const tr = e.target.closest('[data-inv-transfer]');
+          if (tr) { openInvModal('transfer', tr.getAttribute('data-inv-transfer')); return; }
+          const del = e.target.closest('[data-inv-del]');
+          if (del) {
+            const id = del.getAttribute('data-inv-del');
+            const rec = state.investments.records.find(function (r) { return r.id === id; });
+            if (!rec) return;
+            state.investments.records = state.investments.records.filter(function (r) { return r.id !== id; });
+            if (rec.kind === 'transfer' && rec.txId) {
+              state.transactions = state.transactions.filter(function (t) { return t.id !== rec.txId; });
+              showToast('Transferência e receita vinculada excluídas.');
+            } else {
+              showToast('Atualização de saldo excluída.');
+            }
             saveState();
-            renderEmergencyReserve();
-          });
-        });
-
-        // Metas Financeiras
-        document.getElementById('open-goal-modal-btn').addEventListener('click', openGoalModal);
-        document.getElementById('goal-form').addEventListener('submit', function (e) {
-          e.preventDefault();
-          const errorBox = document.getElementById('goal-form-error');
-          const title = document.getElementById('goal-title').value.trim();
-          const target = parseMonetaryInput(document.getElementById('goal-target').value);
-          const current = parseMonetaryInput(document.getElementById('goal-current').value);
-          const deadline = document.getElementById('goal-deadline').value;
-
-          if (!title) {
-            errorBox.textContent = 'Informe o nome da meta.';
-            errorBox.classList.remove('hidden');
-            return;
+            renderAll();
           }
-          if (isNaN(target) || target <= 0) {
-            errorBox.textContent = 'Informe um valor alvo válido maior que zero.';
-            errorBox.classList.remove('hidden');
-            return;
-          }
-
-          state.goals.push({
-            id: 'goal-' + Date.now(),
-            title: title,
-            target: target,
-            current: !isNaN(current) && current >= 0 ? current : 0,
-            deadline: deadline
-          });
-          saveState();
-          closeGoalModal();
-          renderGoals();
-          showToast('Meta criada com sucesso!');
-        });
-
-        document.getElementById('goals-grid').addEventListener('click', function (e) {
-          const depBtn = e.target.closest('[data-deposit-goal]');
-          if (depBtn) {
-            openDepositModal(depBtn.getAttribute('data-deposit-goal'));
-            return;
-          }
-          const delBtn = e.target.closest('[data-del-goal]');
-          if (delBtn) {
-            const gId = delBtn.getAttribute('data-del-goal');
-            state.goals = state.goals.filter(function (g) { return g.id !== gId; });
-            saveState();
-            renderGoals();
-            showToast('Meta removida.');
-          }
-        });
-
-        document.getElementById('deposit-form').addEventListener('submit', function (e) {
-          e.preventDefault();
-          const errorBox = document.getElementById('deposit-form-error');
-          const goalId = document.getElementById('deposit-goal-id').value;
-          const amount = parseMonetaryInput(document.getElementById('deposit-amount').value);
-          const goal = state.goals.find(function (g) { return g.id === goalId; });
-
-          if (!goal || isNaN(amount) || amount <= 0) {
-            errorBox.textContent = 'Informe um valor de aporte válido.';
-            errorBox.classList.remove('hidden');
-            return;
-          }
-
-          goal.current += amount;
-          saveState();
-          closeDepositModal();
-          renderGoals();
-          showToast('Aporte de ' + formatBRL(amount) + ' registrado!');
         });
       }
 
