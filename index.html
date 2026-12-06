@@ -314,7 +314,7 @@
       <!-- Barra de Filtros e Ações -->
       <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/90 shadow-sm">
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3">
-          <div class="lg:col-span-4">
+          <div class="lg:col-span-3">
             <input type="text" id="filter-search" placeholder="Buscar por descrição ou observação..." class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white transition" />
           </div>
 
@@ -326,7 +326,16 @@
             </select>
           </div>
 
-          <div class="lg:col-span-3">
+          <div class="lg:col-span-2">
+            <select id="filter-status" class="w-full px-3 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white transition">
+              <option value="all">Todas as situações</option>
+              <option value="paid">Pagos / Recebidos</option>
+              <option value="planned">Previstos</option>
+              <option value="overdue">Vencidos</option>
+            </select>
+          </div>
+
+          <div class="lg:col-span-2">
             <select id="filter-category" class="w-full px-3 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white transition">
               <option value="all">Todas as categorias</option>
             </select>
@@ -357,6 +366,7 @@
                 <th class="py-3.5 px-5">Data</th>
                 <th class="py-3.5 px-4">Descrição</th>
                 <th class="py-3.5 px-4">Categoria</th>
+                <th class="py-3.5 px-4">Situação</th>
                 <th class="py-3.5 px-4 text-right">Valor</th>
                 <th class="py-3.5 px-5 text-center">Ações</th>
               </tr>
@@ -917,6 +927,16 @@
           </div>
         </div>
 
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1.5">Situação</label>
+          <input type="hidden" id="tx-status-value" value="paid" />
+          <div class="grid grid-cols-2 gap-2 p-1 bg-slate-100 rounded-xl">
+            <button type="button" id="btn-status-paid" class="py-2 text-xs font-bold rounded-lg transition cursor-pointer">Pago</button>
+            <button type="button" id="btn-status-pending" class="py-2 text-xs font-bold rounded-lg transition cursor-pointer">Previsto</button>
+          </div>
+          <p id="tx-status-hint" class="hidden text-[11px] font-semibold text-rose-600 mt-1"></p>
+        </div>
+
         <div class="grid grid-cols-1 gap-3">
           <div>
             <label for="tx-category" class="block text-xs font-semibold text-slate-700 mb-1">Categoria</label>
@@ -1173,6 +1193,28 @@
         return type === 'income'
           ? { id: 'other_income', label: 'Outras Receitas', color: '#22c55e' }
           : { id: 'other_expense', label: 'Outras Despesas', color: '#64748b', defaultBucket: 'lifestyle' };
+      }
+
+      // ---- Situação do lançamento: pago / previsto / vencido (automático) ----
+      function txStatus(tx) {
+        if (tx && tx.status === 'pending') return String(tx.date || '') < todayIso() ? 'overdue' : 'planned';
+        return 'paid';
+      }
+      function statusInfo(tx) {
+        const st = txStatus(tx);
+        const inc = tx.type === 'income';
+        if (st === 'planned') return { st: st, label: 'Previsto', cls: 'bg-amber-100 text-amber-800' };
+        if (st === 'overdue') return { st: st, label: inc ? 'Atrasado' : 'Vencido', cls: 'bg-rose-100 text-rose-700' };
+        return { st: st, label: inc ? 'Recebido' : 'Pago', cls: 'bg-slate-100 text-slate-600' };
+      }
+      function statusChipHtml(tx) {
+        const i = statusInfo(tx);
+        return '<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold ' + i.cls + '">' + i.label + '</span>';
+      }
+      function payButtonHtml(tx, extraCls) {
+        if (txStatus(tx) === 'paid') return '';
+        return '<button type="button" data-pay-tx="' + tx.id + '" class="' + (extraCls || 'px-3 py-1.5') + ' text-xs font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 rounded-lg transition cursor-pointer">' +
+          (tx.type === 'income' ? 'Marcar recebido' : 'Marcar pago') + '</button>';
       }
 
       function getBucketLabel(bucket) {
@@ -2518,6 +2560,24 @@
         }
       }
 
+      let txStatusTouched = false;
+      function setTxStatusUI(status) {
+        const type = document.getElementById('tx-type-value').value;
+        document.getElementById('tx-status-value').value = status;
+        const paidBtn = document.getElementById('btn-status-paid');
+        const pendBtn = document.getElementById('btn-status-pending');
+        paidBtn.textContent = type === 'income' ? 'Recebido' : 'Pago';
+        const on = 'py-2 text-xs font-bold rounded-lg shadow-xs transition cursor-pointer ';
+        const off = 'py-2 text-xs font-bold rounded-lg text-slate-600 hover:text-slate-900 transition cursor-pointer';
+        paidBtn.className = status === 'paid' ? on + 'bg-slate-700 text-white' : off;
+        pendBtn.className = status === 'pending' ? on + 'bg-amber-500 text-white' : off;
+        const date = document.getElementById('tx-date').value;
+        const hint = document.getElementById('tx-status-hint');
+        const overdue = status === 'pending' && date && date < todayIso();
+        hint.textContent = overdue ? 'A data já passou: ficará como ' + (type === 'income' ? 'Atrasado' : 'Vencido') + ' até ser marcado como ' + (type === 'income' ? 'recebido' : 'pago') + '.' : '';
+        hint.classList.toggle('hidden', !overdue);
+      }
+
       function fillTxInvestWallets(selectedId) {
         if (!state.investments || !state.investments.wallets || !state.investments.wallets.length) {
           state.investments = normalizeInvestments(state.investments);
@@ -2553,6 +2613,7 @@
           bucketWrapper.classList.add('hidden');
         }
 
+        if (document.getElementById('tx-status-value')) setTxStatusUI(document.getElementById('tx-status-value').value || 'paid');
         const list = CATEGORIES[type] || [];
         catSelect.innerHTML = list.map(function (c) {
           return '<option value="' + c.id + '">' + escapeHtml(c.label) + '</option>';
@@ -2581,6 +2642,8 @@
           document.getElementById('tx-category').value = tx.category;
           document.getElementById('tx-bucket').value = tx.bucket || 'essential';
           document.getElementById('tx-note').value = tx.note || '';
+          txStatusTouched = true;
+          setTxStatusUI(tx.status === 'pending' ? 'pending' : 'paid');
           const dep = (state.investments.records || []).find(function (r) { return r.kind === 'deposit' && r.txId === tx.id; });
           fillTxInvestWallets(dep ? dep.walletId : null);
           setTxInvestChecked(!!dep && tx.type === 'expense');
@@ -2599,6 +2662,8 @@
             : '01';
           document.getElementById('tx-date').value = state.currentYear + '-' + mm + '-' + dd;
           document.getElementById('tx-note').value = '';
+          txStatusTouched = false;
+          setTxStatusUI(document.getElementById('tx-date').value > todayIso() ? 'pending' : 'paid');
         }
 
         modal.classList.add('is-open');
@@ -2674,9 +2739,17 @@
         const savingsRate = income > 0 ? (netSavings / income) * 100 : 0;
 
         document.getElementById('kpi-income').textContent = formatBRL(income);
-        document.getElementById('kpi-income-count').textContent = incomeCount + (incomeCount === 1 ? ' entrada registrada' : ' entradas registradas');
+        const pendInc = txs.filter(function (t) { return t.type === 'income' && txStatus(t) !== 'paid'; }).reduce(function (a, t) { return a + (Number(t.amount) || 0); }, 0);
+        const pendExp = txs.filter(function (t) { return t.type !== 'income' && txStatus(t) !== 'paid'; }).reduce(function (a, t) { return a + (Number(t.amount) || 0); }, 0);
+        const overdueCount = txs.filter(function (t) { return txStatus(t) === 'overdue'; }).length;
+        document.getElementById('kpi-income-count').textContent = incomeCount + (incomeCount === 1 ? ' entrada' : ' entradas') +
+          (pendInc > 0 ? ' • ' + formatBRL(pendInc) + ' a receber' : (incomeCount === 1 ? ' registrada' : ' registradas'));
         document.getElementById('kpi-expense').textContent = formatBRL(expense);
-        document.getElementById('kpi-expense-count').textContent = expenseCount + (expenseCount === 1 ? ' saída registrada' : ' saídas registradas');
+        const expCountEl = document.getElementById('kpi-expense-count');
+        expCountEl.textContent = expenseCount + (expenseCount === 1 ? ' saída' : ' saídas') +
+          (pendExp > 0 ? ' • ' + formatBRL(pendExp) + ' a pagar' : (expenseCount === 1 ? ' registrada' : ' registradas')) +
+          (overdueCount > 0 ? ' • ' + overdueCount + (overdueCount === 1 ? ' vencido' : ' vencidos') : '');
+        expCountEl.className = 'text-xs mt-1 ' + (overdueCount > 0 ? 'text-rose-600 font-semibold' : 'text-slate-500');
 
         const balanceEl = document.getElementById('kpi-balance');
         balanceEl.textContent = formatBRL(balance);
@@ -2826,6 +2899,7 @@
               '<div class="min-w-0">' +
                 '<p class="text-sm font-semibold text-slate-800 truncate">' + escapeHtml(tx.description) + '</p>' +
                 '<p class="text-xs text-slate-500">' + formatDateBR(tx.date) + ' • ' + escapeHtml(cat.label) + '</p>' +
+                '<div class="mt-1">' + statusChipHtml(tx) + '</div>' +
               '</div>' +
               '<span class="text-sm font-extrabold tabular-nums shrink-0 ' + (isIncome ? 'text-emerald-600' : 'text-rose-600') + '">' +
                 (isIncome ? '+ ' : '- ') + formatBRL(tx.amount) +
@@ -2843,11 +2917,13 @@
         const search = (document.getElementById('filter-search').value || '').trim().toLowerCase();
         const typeFilter = document.getElementById('filter-type').value;
         const catFilter = document.getElementById('filter-category').value;
+        const statusFilter = document.getElementById('filter-status').value;
 
         const filtered = getMonthTransactions(state.currentYear, state.currentMonth)
           .filter(function (tx) {
             if (typeFilter !== 'all' && tx.type !== typeFilter) return false;
             if (catFilter !== 'all' && tx.category !== catFilter) return false;
+            if (statusFilter !== 'all' && txStatus(tx) !== statusFilter) return false;
             if (search) {
               const hay = ((tx.description || '') + ' ' + (tx.note || '')).toLowerCase();
               if (hay.indexOf(search) === -1) return false;
@@ -2874,14 +2950,18 @@
                     '<p class="text-sm font-semibold text-slate-800 break-words">' + escapeHtml(tx.description) + '</p>' +
                     '<p class="text-xs text-slate-500">' + formatDateBR(tx.date) + ' • ' + escapeHtml(cat.label) + '</p>' +
                     (tx.note ? '<p class="text-[11px] text-slate-400">' + escapeHtml(tx.note) + '</p>' : '') +
+                    '<div class="mt-1.5">' + statusChipHtml(tx) + '</div>' +
                   '</div>' +
                   '<span class="text-sm font-extrabold tabular-nums whitespace-nowrap ' + (isIncome ? 'text-emerald-600' : 'text-rose-600') + '">' +
                     (isIncome ? '+ ' : '- ') + formatBRL(tx.amount) +
                   '</span>' +
                 '</div>' +
-                '<div class="flex justify-end gap-2 mt-2">' +
-                  '<button type="button" data-edit-tx="' + tx.id + '" class="px-3 py-1.5 text-xs font-semibold text-blue-700 bg-blue-50 hover:bg-blue-100 rounded-lg transition cursor-pointer">Editar</button>' +
-                  '<button type="button" data-del-tx="' + tx.id + '" class="px-3 py-1.5 text-xs font-semibold text-rose-700 bg-rose-50 hover:bg-rose-100 rounded-lg transition cursor-pointer">Excluir</button>' +
+                '<div class="flex items-center justify-end gap-2 mt-2">' +
+                  '<div class="flex gap-2">' +
+                  payButtonHtml(tx, 'px-2.5 py-1.5') +
+                  '<button type="button" data-edit-tx="' + tx.id + '" class="px-2.5 py-1.5 text-xs font-semibold text-blue-700 bg-blue-50 hover:bg-blue-100 rounded-lg transition cursor-pointer">Editar</button>' +
+                  '<button type="button" data-del-tx="' + tx.id + '" class="px-2.5 py-1.5 text-xs font-semibold text-rose-700 bg-rose-50 hover:bg-rose-100 rounded-lg transition cursor-pointer">Excluir</button>' +
+                  '</div>' +
                 '</div>' +
               '</div>'
             );
@@ -2900,11 +2980,13 @@
                 (tx.note ? '<p class="text-xs text-slate-400">' + escapeHtml(tx.note) + '</p>' : '') +
               '</td>' +
               '<td class="py-3.5 px-4 whitespace-nowrap text-xs font-medium text-slate-700">' + escapeHtml(cat.label) + '</td>' +
+              '<td class="py-3.5 px-4 whitespace-nowrap">' + statusChipHtml(tx) + '</td>' +
               '<td class="py-3.5 px-4 whitespace-nowrap text-right font-extrabold tabular-nums ' + (isIncome ? 'text-emerald-600' : 'text-rose-600') + '">' +
                 (isIncome ? '+ ' : '- ') + formatBRL(tx.amount) +
               '</td>' +
               '<td class="py-3.5 px-5 whitespace-nowrap text-center">' +
                 '<div class="inline-flex items-center gap-1.5">' +
+                  payButtonHtml(tx, 'px-2.5 py-1') +
                   '<button type="button" data-edit-tx="' + tx.id + '" class="px-2.5 py-1 text-xs font-semibold text-blue-700 bg-blue-50 hover:bg-blue-100 rounded-lg transition cursor-pointer">Editar</button>' +
                   '<button type="button" data-del-tx="' + tx.id + '" class="px-2.5 py-1 text-xs font-semibold text-rose-700 bg-rose-50 hover:bg-rose-100 rounded-lg transition cursor-pointer">Excluir</button>' +
                 '</div>' +
@@ -2920,7 +3002,7 @@
           showToast('Não há lançamentos no mês para exportar.', true);
           return;
         }
-        const rows = [['Data', 'Tipo', 'Descricao', 'Categoria', 'Valor', 'Observacao']];
+        const rows = [['Data', 'Tipo', 'Descricao', 'Categoria', 'Situacao', 'Valor', 'Observacao']];
         txs.forEach(function (tx) {
           const cat = getCategoryInfo(tx.type, tx.category);
           rows.push([
@@ -2928,6 +3010,7 @@
             tx.type === 'income' ? 'Receita' : 'Despesa',
             '"' + String(tx.description || '').replace(/"/g, '""') + '"',
             '"' + String(cat.label || '').replace(/"/g, '""') + '"',
+            statusInfo(tx).label,
             String(Number(tx.amount) || 0).replace('.', ','),
             '"' + String(tx.note || '').replace(/"/g, '""') + '"'
           ]);
@@ -2990,7 +3073,7 @@
       function walletBalanceAt(walletId, dateIso) {
         let bal = 0;
         invRecordsSorted(walletId).forEach(function (r) {
-          if (r.date > dateIso) return;
+          if (r.date > dateIso || r.pending) return;
           if (r.kind === 'balance') bal = Number(r.amount) || 0;
           else if (r.kind === 'deposit') bal += Number(r.amount) || 0;
           else bal -= Number(r.amount) || 0;
@@ -3011,7 +3094,7 @@
         let started = hasBefore;
         if (hasBefore) base = walletBalanceAt(walletId, addDaysIso(startIso, -1));
         recs.forEach(function (r) {
-          if (r.date < startIso || r.date > endIso) return;
+          if (r.date < startIso || r.date > endIso || r.pending) return;
           if (!started) {
             if (r.kind === 'balance') { started = true; base = Number(r.amount) || 0; return; }
             if (r.kind === 'deposit') { started = true; base = 0; flows -= Number(r.amount) || 0; return; }
@@ -3450,6 +3533,7 @@
           if ((r.kind !== 'transfer' && r.kind !== 'deposit') || !r.txId) return true;
           const tx = state.transactions.find(function (x) { return x.id === r.txId; });
           if (!tx) return false;
+          r.pending = tx.status === 'pending'; // aplicação prevista só entra no saldo quando for paga
           r.amount = Number(tx.amount) || r.amount;
           r.date = tx.date || r.date;
           return true;
@@ -3473,7 +3557,8 @@
         const searchText = (document.getElementById('stmt-search-input').value || '').trim().toLowerCase();
         const sortOrder = document.getElementById('stmt-sort-order').value;
 
-        const allSorted = state.transactions.slice().sort(function (a, b) {
+        const pendingOutside = state.transactions.filter(function (t) { return txStatus(t) !== 'paid'; }).length;
+        const allSorted = state.transactions.filter(function (t) { return txStatus(t) === 'paid'; }).sort(function (a, b) {
           return String(a.date || '').localeCompare(String(b.date || ''));
         });
 
@@ -3576,7 +3661,8 @@
         }
 
         emptyEl.classList.add('hidden');
-        if (counterEl) counterEl.textContent = visibleRows.length + (visibleRows.length === 1 ? ' lançamento listado' : ' lançamentos listados');
+        if (counterEl) counterEl.textContent = visibleRows.length + (visibleRows.length === 1 ? ' lançamento listado' : ' lançamentos listados') +
+          (pendingOutside > 0 ? ' • ' + pendingOutside + (pendingOutside === 1 ? ' previsto/vencido fora do extrato' : ' previstos/vencidos fora do extrato') : '');
 
         if (stmtCards) {
           stmtCards.innerHTML = visibleRows.map(function (item) {
@@ -4245,6 +4331,7 @@
           const category = document.getElementById('tx-category').value;
           const bucket = type === 'income' ? 'essential' : document.getElementById('tx-bucket').value;
           const note = document.getElementById('tx-note').value.trim();
+          const status = document.getElementById('tx-status-value').value === 'pending' ? 'pending' : 'paid';
           const investWalletId = (type === 'expense' && document.getElementById('tx-invest-check').checked)
             ? document.getElementById('tx-invest-wallet').value : null;
 
@@ -4273,7 +4360,7 @@
           if (id) {
             const idx = state.transactions.findIndex(function (t) { return t.id === id; });
             if (idx !== -1) {
-              state.transactions[idx] = { id: id, type: type, description: description, amount: amount, date: date, category: category, bucket: bucket, note: note };
+              state.transactions[idx] = { id: id, type: type, description: description, amount: amount, date: date, category: category, bucket: bucket, note: note, status: status };
             }
             if (!investWalletId) showToast('Lançamento atualizado!');
           } else {
@@ -4286,7 +4373,8 @@
               date: date,
               category: category,
               bucket: bucket,
-              note: note
+              note: note,
+              status: status
             });
             if (!investWalletId) showToast('Lançamento adicionado com sucesso!');
           }
@@ -4319,6 +4407,27 @@
         });
 
         // Delegação de eventos na tabela de lançamentos (Editar / Excluir)
+        function markTxPaid(txId) {
+          const tx = state.transactions.find(function (t) { return t.id === txId; });
+          if (!tx) return;
+          tx.status = 'paid';
+          saveState();
+          renderAll();
+          showToast(tx.type === 'income' ? 'Marcado como recebido!' : 'Marcado como pago!');
+        }
+        document.getElementById('tab-transactions').addEventListener('click', function (e) {
+          const payBtn = e.target.closest('[data-pay-tx]');
+          if (payBtn) markTxPaid(payBtn.getAttribute('data-pay-tx'));
+        });
+        document.getElementById('btn-status-paid').addEventListener('click', function () { txStatusTouched = true; setTxStatusUI('paid'); });
+        document.getElementById('btn-status-pending').addEventListener('click', function () { txStatusTouched = true; setTxStatusUI('pending'); });
+        document.getElementById('tx-date').addEventListener('change', function () {
+          const d = document.getElementById('tx-date').value;
+          if (!txStatusTouched) setTxStatusUI(d > todayIso() ? 'pending' : 'paid');
+          else setTxStatusUI(document.getElementById('tx-status-value').value);
+        });
+        document.getElementById('filter-status').addEventListener('change', renderTransactionsTable);
+
         document.getElementById('transactions-cards').addEventListener('click', function (e) {
           const editBtn = e.target.closest('[data-edit-tx]');
           const delBtn = e.target.closest('[data-del-tx]');
@@ -4363,6 +4472,7 @@
           document.getElementById('filter-search').value = '';
           document.getElementById('filter-type').value = 'all';
           document.getElementById('filter-category').value = 'all';
+          document.getElementById('filter-status').value = 'all';
           renderTransactionsTable();
         });
         document.getElementById('export-csv-btn').addEventListener('click', exportCSV);
