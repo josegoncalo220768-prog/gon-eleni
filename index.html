@@ -366,7 +366,7 @@
                 <th class="py-3.5 px-5">Data</th>
                 <th class="py-3.5 px-4">Descrição</th>
                 <th class="py-3.5 px-4">Categoria</th>
-                <th class="py-3.5 px-4">Situação</th>
+                <th class="py-3.5 px-4">Situação / Forma</th>
                 <th class="py-3.5 px-4 text-right">Valor</th>
                 <th class="py-3.5 px-5 text-center">Ações</th>
               </tr>
@@ -937,6 +937,20 @@
           <p id="tx-status-hint" class="hidden text-[11px] font-semibold text-rose-600 mt-1"></p>
         </div>
 
+        <div>
+          <label for="tx-method" class="block text-xs font-semibold text-slate-700 mb-1">Forma de pagamento <span class="font-normal text-slate-400">(opcional)</span></label>
+          <select id="tx-method" class="w-full px-3 py-2.5 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500">
+            <option value="">Não informar</option>
+            <option value="pix">Pix</option>
+            <option value="boleto">Boleto</option>
+            <option value="credito">Cartão de crédito</option>
+            <option value="debito">Cartão de débito</option>
+            <option value="dinheiro">Dinheiro</option>
+            <option value="transferencia">Transferência (TED/DOC)</option>
+            <option value="debito_auto">Débito automático</option>
+          </select>
+        </div>
+
         <div class="grid grid-cols-1 gap-3">
           <div>
             <label for="tx-category" class="block text-xs font-semibold text-slate-700 mb-1">Categoria</label>
@@ -1211,6 +1225,19 @@
         const i = statusInfo(tx);
         return '<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold ' + i.cls + '">' + i.label + '</span>';
       }
+      const PAYMENT_METHODS = {
+        pix: 'Pix', boleto: 'Boleto', credito: 'Cartão de crédito', debito: 'Cartão de débito',
+        dinheiro: 'Dinheiro', transferencia: 'Transferência', debito_auto: 'Débito automático'
+      };
+      function methodChipHtml(tx) {
+        const label = PAYMENT_METHODS[tx && tx.method];
+        if (!label) return '';
+        return '<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-violet-50 text-violet-700">' + label + '</span>';
+      }
+      function chipsHtml(tx) {
+        return '<div class="flex flex-wrap items-center gap-1.5">' + statusChipHtml(tx) + methodChipHtml(tx) + '</div>';
+      }
+
       function payButtonHtml(tx, extraCls) {
         if (txStatus(tx) === 'paid') return '';
         return '<button type="button" data-pay-tx="' + tx.id + '" class="' + (extraCls || 'px-3 py-1.5') + ' text-xs font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 rounded-lg transition cursor-pointer">' +
@@ -2644,6 +2671,7 @@
           document.getElementById('tx-note').value = tx.note || '';
           txStatusTouched = true;
           setTxStatusUI(tx.status === 'pending' ? 'pending' : 'paid');
+          document.getElementById('tx-method').value = PAYMENT_METHODS[tx.method] ? tx.method : '';
           const dep = (state.investments.records || []).find(function (r) { return r.kind === 'deposit' && r.txId === tx.id; });
           fillTxInvestWallets(dep ? dep.walletId : null);
           setTxInvestChecked(!!dep && tx.type === 'expense');
@@ -2664,6 +2692,7 @@
           document.getElementById('tx-note').value = '';
           txStatusTouched = false;
           setTxStatusUI(document.getElementById('tx-date').value > todayIso() ? 'pending' : 'paid');
+          document.getElementById('tx-method').value = '';
         }
 
         modal.classList.add('is-open');
@@ -2899,7 +2928,7 @@
               '<div class="min-w-0">' +
                 '<p class="text-sm font-semibold text-slate-800 truncate">' + escapeHtml(tx.description) + '</p>' +
                 '<p class="text-xs text-slate-500">' + formatDateBR(tx.date) + ' • ' + escapeHtml(cat.label) + '</p>' +
-                '<div class="mt-1">' + statusChipHtml(tx) + '</div>' +
+                '<div class="mt-1">' + chipsHtml(tx) + '</div>' +
               '</div>' +
               '<span class="text-sm font-extrabold tabular-nums shrink-0 ' + (isIncome ? 'text-emerald-600' : 'text-rose-600') + '">' +
                 (isIncome ? '+ ' : '- ') + formatBRL(tx.amount) +
@@ -2950,7 +2979,7 @@
                     '<p class="text-sm font-semibold text-slate-800 break-words">' + escapeHtml(tx.description) + '</p>' +
                     '<p class="text-xs text-slate-500">' + formatDateBR(tx.date) + ' • ' + escapeHtml(cat.label) + '</p>' +
                     (tx.note ? '<p class="text-[11px] text-slate-400">' + escapeHtml(tx.note) + '</p>' : '') +
-                    '<div class="mt-1.5">' + statusChipHtml(tx) + '</div>' +
+                    '<div class="mt-1.5">' + chipsHtml(tx) + '</div>' +
                   '</div>' +
                   '<span class="text-sm font-extrabold tabular-nums whitespace-nowrap ' + (isIncome ? 'text-emerald-600' : 'text-rose-600') + '">' +
                     (isIncome ? '+ ' : '- ') + formatBRL(tx.amount) +
@@ -2980,7 +3009,7 @@
                 (tx.note ? '<p class="text-xs text-slate-400">' + escapeHtml(tx.note) + '</p>' : '') +
               '</td>' +
               '<td class="py-3.5 px-4 whitespace-nowrap text-xs font-medium text-slate-700">' + escapeHtml(cat.label) + '</td>' +
-              '<td class="py-3.5 px-4 whitespace-nowrap">' + statusChipHtml(tx) + '</td>' +
+              '<td class="py-3.5 px-4 whitespace-nowrap">' + chipsHtml(tx) + '</td>' +
               '<td class="py-3.5 px-4 whitespace-nowrap text-right font-extrabold tabular-nums ' + (isIncome ? 'text-emerald-600' : 'text-rose-600') + '">' +
                 (isIncome ? '+ ' : '- ') + formatBRL(tx.amount) +
               '</td>' +
@@ -3002,7 +3031,7 @@
           showToast('Não há lançamentos no mês para exportar.', true);
           return;
         }
-        const rows = [['Data', 'Tipo', 'Descricao', 'Categoria', 'Situacao', 'Valor', 'Observacao']];
+        const rows = [['Data', 'Tipo', 'Descricao', 'Categoria', 'Situacao', 'Forma de pagamento', 'Valor', 'Observacao']];
         txs.forEach(function (tx) {
           const cat = getCategoryInfo(tx.type, tx.category);
           rows.push([
@@ -3011,6 +3040,7 @@
             '"' + String(tx.description || '').replace(/"/g, '""') + '"',
             '"' + String(cat.label || '').replace(/"/g, '""') + '"',
             statusInfo(tx).label,
+            PAYMENT_METHODS[tx.method] || '',
             String(Number(tx.amount) || 0).replace('.', ','),
             '"' + String(tx.note || '').replace(/"/g, '""') + '"'
           ]);
@@ -3674,7 +3704,7 @@
                 '<div class="flex items-start justify-between gap-3">' +
                   '<div class="min-w-0">' +
                     '<p class="text-sm font-semibold text-slate-800 break-words">' + escapeHtml(tx.description) + '</p>' +
-                    '<p class="text-xs text-slate-500">' + formatDateBR(tx.date) + ' • ' + escapeHtml(cat.label) + (tx.note ? ' • ' + escapeHtml(tx.note) : '') + '</p>' +
+                    '<p class="text-xs text-slate-500">' + formatDateBR(tx.date) + ' • ' + escapeHtml(cat.label) + (PAYMENT_METHODS[tx.method] ? ' • ' + PAYMENT_METHODS[tx.method] : '') + (tx.note ? ' • ' + escapeHtml(tx.note) : '') + '</p>' +
                   '</div>' +
                   '<span class="text-sm font-bold tabular-nums whitespace-nowrap ' + (isIncome ? 'text-emerald-600' : 'text-rose-600') + '">' +
                     (isIncome ? '+ ' : '- ') + formatBRL(tx.amount) +
@@ -3698,7 +3728,7 @@
               '<td class="py-3 px-5 whitespace-nowrap text-xs font-medium text-slate-600">' + formatDateBR(tx.date) + '</td>' +
               '<td class="py-3 px-4">' +
                 '<p class="font-semibold text-slate-800">' + escapeHtml(tx.description) + '</p>' +
-                '<p class="text-[11px] text-slate-400">' + escapeHtml(cat.label) + (tx.note ? ' • ' + escapeHtml(tx.note) : '') + '</p>' +
+                '<p class="text-[11px] text-slate-400">' + escapeHtml(cat.label) + (PAYMENT_METHODS[tx.method] ? ' • ' + PAYMENT_METHODS[tx.method] : '') + (tx.note ? ' • ' + escapeHtml(tx.note) : '') + '</p>' +
               '</td>' +
               '<td class="py-3 px-4 whitespace-nowrap text-xs text-slate-400">' + String(tx.id || '').slice(-6).toUpperCase() + '</td>' +
               '<td class="py-3 px-4 whitespace-nowrap text-right font-bold tabular-nums ' + (isIncome ? 'text-emerald-600' : 'text-rose-600') + '">' +
@@ -4332,6 +4362,7 @@
           const bucket = type === 'income' ? 'essential' : document.getElementById('tx-bucket').value;
           const note = document.getElementById('tx-note').value.trim();
           const status = document.getElementById('tx-status-value').value === 'pending' ? 'pending' : 'paid';
+          const method = document.getElementById('tx-method').value || '';
           const investWalletId = (type === 'expense' && document.getElementById('tx-invest-check').checked)
             ? document.getElementById('tx-invest-wallet').value : null;
 
@@ -4360,7 +4391,7 @@
           if (id) {
             const idx = state.transactions.findIndex(function (t) { return t.id === id; });
             if (idx !== -1) {
-              state.transactions[idx] = { id: id, type: type, description: description, amount: amount, date: date, category: category, bucket: bucket, note: note, status: status };
+              state.transactions[idx] = { id: id, type: type, description: description, amount: amount, date: date, category: category, bucket: bucket, note: note, status: status, method: method };
             }
             if (!investWalletId) showToast('Lançamento atualizado!');
           } else {
@@ -4374,7 +4405,8 @@
               category: category,
               bucket: bucket,
               note: note,
-              status: status
+              status: status,
+              method: method
             });
             if (!investWalletId) showToast('Lançamento adicionado com sucesso!');
           }
