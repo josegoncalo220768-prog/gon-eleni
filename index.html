@@ -515,7 +515,7 @@
         <!-- Barra de Filtros do Extrato -->
         <div class="no-print bg-slate-50 px-5 sm:px-6 py-4 border-b border-slate-200">
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 items-center">
-            <div class="lg:col-span-3">
+            <div class="lg:col-span-2">
               <label for="stmt-period-filter" class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">Período do Extrato</label>
               <select id="stmt-period-filter" class="w-full px-3 py-2 text-xs font-semibold bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500">
                 <option value="selected_month">Mês Atual Selecionado</option>
@@ -525,12 +525,22 @@
               </select>
             </div>
 
-            <div class="lg:col-span-3">
+            <div class="lg:col-span-2">
               <label for="stmt-type-filter" class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">Natureza</label>
               <select id="stmt-type-filter" class="w-full px-3 py-2 text-xs font-semibold bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500">
                 <option value="all">Todos os Lançamentos</option>
                 <option value="income">Somente Entradas (+)</option>
                 <option value="expense">Somente Saídas (-)</option>
+              </select>
+            </div>
+
+            <div class="lg:col-span-2">
+              <label for="stmt-status-filter" class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">Situação</label>
+              <select id="stmt-status-filter" class="w-full px-3 py-2 text-xs font-semibold bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500">
+                <option value="all">Todas as situações</option>
+                <option value="paid">Pagos / Recebidos</option>
+                <option value="planned">Previstos</option>
+                <option value="overdue">Vencidos</option>
               </select>
             </div>
 
@@ -558,6 +568,7 @@
               <tr class="bg-slate-100/80 border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-600">
                 <th class="py-3 px-5 whitespace-nowrap">Data</th>
                 <th class="py-3 px-4">Histórico / Descrição</th>
+                <th class="py-3 px-4 whitespace-nowrap">Situação / Forma</th>
                 <th class="py-3 px-4 whitespace-nowrap">Doc. / Ref.</th>
                 <th class="py-3 px-4 text-right whitespace-nowrap">Valor (R$)</th>
                 <th class="py-3 px-5 text-right whitespace-nowrap">Saldo Acumulado (R$)</th>
@@ -3584,11 +3595,11 @@
 
         const periodFilter = document.getElementById('stmt-period-filter').value;
         const typeFilter = document.getElementById('stmt-type-filter').value;
+        const stmtStatusFilter = document.getElementById('stmt-status-filter').value;
         const searchText = (document.getElementById('stmt-search-input').value || '').trim().toLowerCase();
         const sortOrder = document.getElementById('stmt-sort-order').value;
 
-        const pendingOutside = state.transactions.filter(function (t) { return txStatus(t) !== 'paid'; }).length;
-        const allSorted = state.transactions.filter(function (t) { return txStatus(t) === 'paid'; }).sort(function (a, b) {
+        const allSorted = state.transactions.slice().sort(function (a, b) {
           return String(a.date || '').localeCompare(String(b.date || ''));
         });
 
@@ -3658,6 +3669,18 @@
         document.getElementById('stmt-total-debits').textContent = '- ' + formatBRL(debitsTotal);
         document.getElementById('stmt-debits-count').textContent = debitsCount + (debitsCount === 1 ? ' lançamento a débito' : ' lançamentos a débito');
         document.getElementById('stmt-final-balance').textContent = formatBRL(finalBalance);
+        let pendNet = 0, pendCount = 0;
+        periodTxs.forEach(function (tx) {
+          if (txStatus(tx) === 'paid') return;
+          pendCount++;
+          pendNet += tx.type === 'income' ? (Number(tx.amount) || 0) : -(Number(tx.amount) || 0);
+        });
+        const finalStatusEl = document.getElementById('stmt-final-status');
+        if (finalStatusEl) {
+          finalStatusEl.textContent = pendCount
+            ? 'Inclui ' + pendCount + (pendCount === 1 ? ' previsto/vencido' : ' previstos/vencidos') + ' (' + (pendNet < 0 ? '- ' : '+ ') + formatBRL(Math.abs(pendNet)) + ') • Realizado: ' + formatBRL(finalBalance - pendNet)
+            : 'Posição consolidada do período';
+        }
 
         let runningBalance = prevBalance;
         const rowsWithBalance = periodTxs.map(function (tx) {
@@ -3669,6 +3692,7 @@
         const visibleRows = rowsWithBalance.filter(function (item) {
           const tx = item.tx;
           if (typeFilter !== 'all' && tx.type !== typeFilter) return false;
+          if (stmtStatusFilter !== 'all' && txStatus(tx) !== stmtStatusFilter) return false;
           if (searchText) {
             const cat = getCategoryInfo(tx.type, tx.category);
             const hay = ((tx.description || '') + ' ' + (cat.label || '') + ' ' + (tx.note || '')).toLowerCase();
@@ -3691,8 +3715,7 @@
         }
 
         emptyEl.classList.add('hidden');
-        if (counterEl) counterEl.textContent = visibleRows.length + (visibleRows.length === 1 ? ' lançamento listado' : ' lançamentos listados') +
-          (pendingOutside > 0 ? ' • ' + pendingOutside + (pendingOutside === 1 ? ' previsto/vencido fora do extrato' : ' previstos/vencidos fora do extrato') : '');
+        if (counterEl) counterEl.textContent = visibleRows.length + (visibleRows.length === 1 ? ' lançamento listado' : ' lançamentos listados');
 
         if (stmtCards) {
           stmtCards.innerHTML = visibleRows.map(function (item) {
@@ -3704,7 +3727,8 @@
                 '<div class="flex items-start justify-between gap-3">' +
                   '<div class="min-w-0">' +
                     '<p class="text-sm font-semibold text-slate-800 break-words">' + escapeHtml(tx.description) + '</p>' +
-                    '<p class="text-xs text-slate-500">' + formatDateBR(tx.date) + ' • ' + escapeHtml(cat.label) + (PAYMENT_METHODS[tx.method] ? ' • ' + PAYMENT_METHODS[tx.method] : '') + (tx.note ? ' • ' + escapeHtml(tx.note) : '') + '</p>' +
+                    '<p class="text-xs text-slate-500">' + formatDateBR(tx.date) + ' • ' + escapeHtml(cat.label) + (tx.note ? ' • ' + escapeHtml(tx.note) : '') + '</p>' +
+                    '<div class="mt-1.5">' + chipsHtml(tx) + '</div>' +
                   '</div>' +
                   '<span class="text-sm font-bold tabular-nums whitespace-nowrap ' + (isIncome ? 'text-emerald-600' : 'text-rose-600') + '">' +
                     (isIncome ? '+ ' : '- ') + formatBRL(tx.amount) +
@@ -3728,8 +3752,9 @@
               '<td class="py-3 px-5 whitespace-nowrap text-xs font-medium text-slate-600">' + formatDateBR(tx.date) + '</td>' +
               '<td class="py-3 px-4">' +
                 '<p class="font-semibold text-slate-800">' + escapeHtml(tx.description) + '</p>' +
-                '<p class="text-[11px] text-slate-400">' + escapeHtml(cat.label) + (PAYMENT_METHODS[tx.method] ? ' • ' + PAYMENT_METHODS[tx.method] : '') + (tx.note ? ' • ' + escapeHtml(tx.note) : '') + '</p>' +
+                '<p class="text-[11px] text-slate-400">' + escapeHtml(cat.label) + (tx.note ? ' • ' + escapeHtml(tx.note) : '') + '</p>' +
               '</td>' +
+              '<td class="py-3 px-4 whitespace-nowrap">' + chipsHtml(tx) + '</td>' +
               '<td class="py-3 px-4 whitespace-nowrap text-xs text-slate-400">' + String(tx.id || '').slice(-6).toUpperCase() + '</td>' +
               '<td class="py-3 px-4 whitespace-nowrap text-right font-bold tabular-nums ' + (isIncome ? 'text-emerald-600' : 'text-rose-600') + '">' +
                 (isIncome ? '+ ' : '- ') + formatBRL(tx.amount) +
@@ -4296,6 +4321,7 @@
         // Controles do Extrato Bancário na aba Relatórios
         document.getElementById('stmt-period-filter').addEventListener('change', renderBankStatement);
         document.getElementById('stmt-type-filter').addEventListener('change', renderBankStatement);
+        document.getElementById('stmt-status-filter').addEventListener('change', renderBankStatement);
         document.getElementById('stmt-search-input').addEventListener('input', renderBankStatement);
         document.getElementById('stmt-sort-order').addEventListener('change', renderBankStatement);
         document.getElementById('print-statement-btn').addEventListener('click', function () {
