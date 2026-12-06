@@ -278,20 +278,6 @@
         </div>
       </div>
 
-      <!-- Gráfico de Despesas por Categoria -->
-      <div class="grid grid-cols-1 gap-6">
-        <!-- Gráfico Rosca SVG Nativo -->
-        <div class="bg-white rounded-2xl p-6 border border-slate-200/90 shadow-sm flex flex-col">
-          <div class="mb-3">
-            <h2 class="text-base font-bold text-slate-900">Despesas por Categoria</h2>
-            <p class="text-xs text-slate-500">Distribuição dos gastos no mês selecionado</p>
-          </div>
-          <div id="dashboard-donut-wrapper" class="flex-1 flex flex-col items-center justify-center min-h-[230px]">
-            <!-- Renderizado via JS -->
-          </div>
-        </div>
-      </div>
-
       <!-- Últimos Lançamentos / Estado Vazio com CTA -->
       <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm overflow-hidden">
         <div class="p-5 sm:p-6 border-b border-slate-100 flex items-center justify-between">
@@ -2769,7 +2755,6 @@
         document.getElementById('kpi-balance-status').textContent =
           txs.length === 0 ? 'Aguardando lançamentos' : (balance >= 0 ? 'Superávit no período' : 'Déficit no período');
 
-        renderDonutChart(expenseByCat, expense);
         renderRecentTransactions(txs);
       }
 
