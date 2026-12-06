@@ -338,9 +338,12 @@
         </div>
 
         <div class="lg:col-span-5 bg-white rounded-3xl border border-slate-200/90 shadow-sm overflow-hidden self-start w-full">
-          <div class="px-5 py-4 border-b border-slate-100">
-            <h3 id="cal-day-title" class="text-base font-bold text-slate-900">Dia</h3>
-            <p id="cal-day-summary" class="text-xs text-slate-500"></p>
+          <div class="px-5 py-4 border-b border-slate-100 flex items-start justify-between gap-3">
+            <div class="min-w-0">
+              <h3 id="cal-day-title" class="text-base font-bold text-slate-900">Dia</h3>
+              <p id="cal-day-summary" class="text-xs text-slate-500"></p>
+            </div>
+            <button type="button" id="cal-day-wa-btn" title="Enviar os lançamentos deste dia por WhatsApp" class="shrink-0 inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#25D366] hover:bg-[#1ebe5b] text-white text-xs font-bold shadow-sm transition cursor-pointer"><svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38a9.9 9.9 0 004.74 1.21h.01c5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.82 9.82 0 0012.04 2z"/></svg><span>WhatsApp</span></button>
           </div>
           <div id="cal-day-list" class="divide-y divide-slate-100"></div>
         </div>
@@ -1140,6 +1143,53 @@
           </button>
         </div>
       </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: ENVIAR LANÇAMENTOS POR WHATSAPP ==================== -->
+  <div id="wa-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="wa-modal-title">
+    <div class="modal-card bg-white rounded-2xl max-w-md w-full shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <span class="w-8 h-8 rounded-full bg-[#25D366] text-white flex items-center justify-center">
+            <svg class="w-4.5 h-4.5" viewBox="0 0 24 24" fill="currentColor"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38a9.9 9.9 0 004.74 1.21h.01c5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.82 9.82 0 0012.04 2zm5.8 14.13c-.24.68-1.42 1.33-1.95 1.38-.5.05-.97.24-3.27-.68-2.77-1.09-4.52-3.93-4.66-4.11-.13-.18-1.11-1.48-1.11-2.82 0-1.34.7-2 .95-2.27.25-.27.54-.34.72-.34l.52.01c.17.01.39-.06.61.47.24.56.79 1.93.86 2.07.07.14.11.3.02.48-.09.18-.14.3-.27.46-.14.16-.29.36-.41.48-.14.14-.28.29-.12.56.16.27.71 1.17 1.52 1.89 1.04.93 1.92 1.22 2.19 1.35.27.14.43.11.59-.07.16-.18.68-.79.86-1.06.18-.27.36-.23.61-.14.25.09 1.59.75 1.86.89.27.14.45.2.52.32.07.11.07.65-.17 1.33z"/></svg>
+          </span>
+          <div>
+            <h3 id="wa-modal-title" class="text-base font-bold text-slate-900">Enviar por WhatsApp</h3>
+            <p class="text-[11px] text-slate-500">Lançamentos do dia para uma pessoa cadastrada</p>
+          </div>
+        </div>
+        <button type="button" id="close-wa-modal-btn" class="text-slate-400 hover:text-slate-700 p-1.5 rounded-lg cursor-pointer" aria-label="Fechar">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="p-6 space-y-4 max-h-[75vh] overflow-y-auto">
+        <div id="wa-empty" class="hidden p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs">
+          Nenhuma pessoa com celular cadastrado.
+          <button type="button" id="wa-go-people" class="font-bold underline cursor-pointer">Cadastrar em Cadastros → Pessoas</button>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="wa-person" class="block text-xs font-semibold text-slate-700 mb-1">Enviar para</label>
+            <select id="wa-person" class="w-full px-3 py-2.5 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500"></select>
+          </div>
+          <div>
+            <label for="wa-date" class="block text-xs font-semibold text-slate-700 mb-1">Lançamentos do dia</label>
+            <input type="date" id="wa-date" class="w-full px-3 py-2.5 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+        </div>
+        <div>
+          <div class="flex items-center justify-between mb-1">
+            <label for="wa-text" class="block text-xs font-semibold text-slate-700">Mensagem <span class="font-normal text-slate-400">(pode editar)</span></label>
+            <button type="button" id="wa-reset-text" class="text-[11px] font-semibold text-emerald-700 hover:text-emerald-800 cursor-pointer">Refazer texto</button>
+          </div>
+          <textarea id="wa-text" rows="11" class="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 leading-snug"></textarea>
+        </div>
+        <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
+          <button type="button" id="cancel-wa-modal-btn" class="px-4 py-2.5 text-xs font-semibold text-slate-600 hover:bg-slate-100 rounded-xl transition cursor-pointer">Cancelar</button>
+          <button type="button" id="wa-send-btn" class="inline-flex items-center gap-2 px-5 py-2.5 text-xs font-bold text-white bg-[#25D366] hover:bg-[#1ebe5b] rounded-xl shadow-sm transition cursor-pointer">Abrir WhatsApp</button>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -4267,6 +4317,7 @@
                 '</div>' +
               '</div>' +
               '<div class="flex flex-col items-end gap-2 shrink-0">' +
+                (digits.length >= 10 ? '<button type="button" data-pp-wa="' + p.id + '" title="Enviar lançamentos de hoje por WhatsApp" class="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-[#25D366] text-white text-[11px] font-bold cursor-pointer"><svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38a9.9 9.9 0 004.74 1.21h.01c5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.82 9.82 0 0012.04 2z"/></svg>WhatsApp</button>' : '') +
                 '<button type="button" data-pp-edit="' + p.id + '" class="text-[11px] font-semibold text-blue-600 hover:text-blue-700 cursor-pointer">Editar</button>' +
                 '<button type="button" data-pp-del="' + p.id + '" class="text-[11px] font-semibold text-rose-600 hover:text-rose-700 cursor-pointer">Remover</button>' +
               '</div>' +
@@ -4281,6 +4332,70 @@
         document.getElementById('pp-cancel-btn').classList.add('hidden');
         cadError('pp', '');
       }
+
+      // ==================== WHATSAPP: lançamentos do dia ====================
+      let waTextEdited = false;
+      function peopleWithPhone() {
+        return (state.people || []).filter(function (p) { return phoneDigits(p.phone).length >= 10; })
+          .slice().sort(function (a, b) { return a.name.localeCompare(b.name, 'pt-BR'); });
+      }
+      function buildDayMessage(person, dateIso) {
+        const list = state.transactions.filter(function (t) { return t.date === dateIso; });
+        const first = person ? person.name.split(/\s+/)[0] : '';
+        const dObj = new Date(Number(dateIso.slice(0, 4)), Number(dateIso.slice(5, 7)) - 1, Number(dateIso.slice(8, 10)));
+        const wd = dObj.toLocaleDateString('pt-BR', { weekday: 'long' });
+        const lines = [];
+        lines.push('*Gon$Eleni — Lançamentos de ' + formatDateBR(dateIso) + '* (' + wd + ')');
+        lines.push('');
+        lines.push('Olá' + (first ? ', ' + first : '') + '! Segue o resumo do dia:');
+        if (!list.length) {
+          lines.push('');
+          lines.push('Nenhum lançamento registrado neste dia.');
+          return lines.join('\n');
+        }
+        const icon = function (t) { const s = txStatus(t); return s === 'paid' ? '✅' : (s === 'overdue' ? '⚠️' : '⏳'); };
+        const row = function (t) {
+          const cat = getCategoryInfo(t.type, t.category);
+          const extra = [statusInfo(t).label].concat(PAYMENT_METHODS[t.method] ? [PAYMENT_METHODS[t.method]] : []).join(' • ');
+          return icon(t) + ' ' + t.description + ' — ' + formatBRL(t.amount) + '\n     ' + cat.label + ' • ' + extra;
+        };
+        const inc = list.filter(function (t) { return t.type === 'income'; });
+        const exp = list.filter(function (t) { return t.type !== 'income'; });
+        let tin = 0, tout = 0;
+        inc.forEach(function (t) { tin += Number(t.amount) || 0; });
+        exp.forEach(function (t) { tout += Number(t.amount) || 0; });
+        if (inc.length) { lines.push(''); lines.push('*Entradas*'); inc.forEach(function (t) { lines.push(row(t)); }); }
+        if (exp.length) { lines.push(''); lines.push('*Saídas*'); exp.forEach(function (t) { lines.push(row(t)); }); }
+        lines.push('');
+        lines.push('Entradas: ' + formatBRL(tin));
+        lines.push('Saídas: ' + formatBRL(tout));
+        lines.push('*Saldo do dia: ' + (tin - tout < 0 ? '- ' : '') + formatBRL(Math.abs(tin - tout)) + '*');
+        const pend = list.filter(function (t) { return txStatus(t) !== 'paid'; }).length;
+        if (pend) { lines.push(''); lines.push('(' + pend + (pend === 1 ? ' lançamento ainda em aberto' : ' lançamentos ainda em aberto') + ')'); }
+        return lines.join('\n').replace(/ /g, ' ');
+      }
+      function refreshWaText(force) {
+        if (waTextEdited && !force) return;
+        const pid = document.getElementById('wa-person').value;
+        const person = (state.people || []).find(function (p) { return p.id === pid; });
+        document.getElementById('wa-text').value = buildDayMessage(person, document.getElementById('wa-date').value || todayIso());
+        waTextEdited = false;
+      }
+      function openWaModal(dateIso, personId) {
+        const people = peopleWithPhone();
+        const sel = document.getElementById('wa-person');
+        sel.innerHTML = people.map(function (p) {
+          return '<option value="' + p.id + '">' + escapeHtml(p.name) + ' — ' + escapeHtml(formatPhone(p.phone)) + '</option>';
+        }).join('');
+        if (personId && people.some(function (p) { return p.id === personId; })) sel.value = personId;
+        document.getElementById('wa-empty').classList.toggle('hidden', people.length > 0);
+        document.getElementById('wa-send-btn').disabled = !people.length;
+        document.getElementById('wa-send-btn').classList.toggle('opacity-50', !people.length);
+        document.getElementById('wa-date').value = dateIso || todayIso();
+        refreshWaText(true);
+        document.getElementById('wa-modal').classList.add('is-open');
+      }
+      function closeWaModal() { document.getElementById('wa-modal').classList.remove('is-open'); }
 
       function renderWalletsList() {
         if (!state.investments.wallets.length) state.investments = normalizeInvestments(state.investments);
@@ -5191,6 +5306,28 @@
         });
         resetWalletForm();
 
+        // WhatsApp
+        document.getElementById('cal-day-wa-btn').addEventListener('click', function () { openWaModal(calSelectedDay || todayIso()); });
+        document.getElementById('close-wa-modal-btn').addEventListener('click', closeWaModal);
+        document.getElementById('cancel-wa-modal-btn').addEventListener('click', closeWaModal);
+        document.getElementById('wa-person').addEventListener('change', function () { refreshWaText(false); });
+        document.getElementById('wa-date').addEventListener('change', function () { refreshWaText(true); });
+        document.getElementById('wa-text').addEventListener('input', function () { waTextEdited = true; });
+        document.getElementById('wa-reset-text').addEventListener('click', function () { refreshWaText(true); });
+        document.getElementById('wa-go-people').addEventListener('click', function () {
+          closeWaModal(); cadSection = 'people'; switchTab('categories');
+        });
+        document.getElementById('wa-send-btn').addEventListener('click', function () {
+          const pid = document.getElementById('wa-person').value;
+          const person = (state.people || []).find(function (p) { return p.id === pid; });
+          if (!person) return;
+          const digits = phoneDigits(person.phone);
+          const text = document.getElementById('wa-text').value;
+          window.open('https://wa.me/55' + digits + '?text=' + encodeURIComponent(text), '_blank', 'noopener');
+          closeWaModal();
+          showToast('Abrindo o WhatsApp de ' + person.name.split(' ')[0] + '...');
+        });
+
         // Pessoas
         const ppPhone = document.getElementById('pp-phone');
         ppPhone.addEventListener('input', function () {
@@ -5225,6 +5362,8 @@
           renderAll();
         });
         document.getElementById('cad-people').addEventListener('click', function (e) {
+          const wa = e.target.closest('[data-pp-wa]');
+          if (wa) { openWaModal(todayIso(), wa.getAttribute('data-pp-wa')); return; }
           const ed = e.target.closest('[data-pp-edit]');
           if (ed) {
             const x = (state.people || []).find(function (q) { return q.id === ed.getAttribute('data-pp-edit'); });
