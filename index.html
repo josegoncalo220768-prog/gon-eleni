@@ -278,6 +278,75 @@
         </div>
       </div>
 
+      <!-- Evolução + Gastos por categoria -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 lg:items-start gap-5 sm:gap-6">
+        <div class="bg-white rounded-3xl p-5 sm:p-6 border border-slate-200/90 shadow-sm">
+          <div class="flex items-start justify-between gap-3">
+            <div>
+              <h2 class="text-lg font-extrabold text-slate-900">Evolução</h2>
+              <p id="evo-subtitle" class="text-xs text-slate-500">01 de dez. – 31 de dez.</p>
+            </div>
+            <button type="button" id="evo-see-statement" class="text-sm font-bold text-violet-700 hover:text-violet-800 cursor-pointer whitespace-nowrap">Ver extrato &rarr;</button>
+          </div>
+          <div id="evo-chart" class="relative mt-3 select-none"></div>
+          <div class="flex flex-wrap items-center gap-x-5 gap-y-1 mt-2 text-sm text-slate-600">
+            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>Entrou</span>
+            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span>Saiu</span>
+            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-violet-600"></span>Saldo acumulado</span>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-3xl p-5 sm:p-6 border border-slate-200/90 shadow-sm">
+          <div class="flex items-start justify-between gap-3">
+            <div class="min-w-0">
+              <h2 class="text-lg font-extrabold text-slate-900">Gastos por categoria</h2>
+              <p id="catspend-subtitle" class="text-xs text-slate-500">Pago + a pagar neste período</p>
+            </div>
+            <div class="flex shrink-0 p-1 rounded-full border border-slate-200 bg-white">
+              <button type="button" data-catspend-mode="planned" class="px-3 py-1 rounded-full text-xs font-bold cursor-pointer transition">Previsto</button>
+              <button type="button" data-catspend-mode="paid" class="px-3 py-1 rounded-full text-xs font-bold cursor-pointer transition">Pago</button>
+            </div>
+          </div>
+          <div id="catspend-body" class="mt-4"></div>
+        </div>
+      </div>
+
+      <!-- Calendário -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6">
+        <div class="lg:col-span-7 bg-white rounded-3xl p-4 sm:p-6 border border-slate-200/90 shadow-sm">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-1 sm:gap-2 min-w-0">
+              <button type="button" id="cal-prev" aria-label="Mês anterior" class="p-2 rounded-lg text-slate-700 hover:bg-slate-100 cursor-pointer">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+              </button>
+              <h2 id="cal-title" class="text-base sm:text-lg font-extrabold text-slate-900 whitespace-nowrap">Dezembro de 2026</h2>
+              <button type="button" id="cal-next" aria-label="Próximo mês" class="p-2 rounded-lg text-slate-700 hover:bg-slate-100 cursor-pointer">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+              </button>
+            </div>
+            <button type="button" id="cal-today" class="px-3.5 py-1.5 rounded-full border border-slate-200 text-sm font-semibold text-slate-700 hover:bg-slate-50 shadow-sm cursor-pointer">Hoje</button>
+          </div>
+          <div class="flex flex-wrap items-center gap-x-4 gap-y-1 mt-3 text-xs sm:text-sm text-slate-600">
+            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-slate-500"></span>Pago</span>
+            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>Recebido</span>
+            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>Previsto</span>
+            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span>Vencido</span>
+          </div>
+          <div class="grid grid-cols-7 gap-1 sm:gap-2 mt-4 text-center text-[11px] sm:text-xs font-bold tracking-wider text-slate-500">
+            <span>DOM</span><span>SEG</span><span>TER</span><span>QUA</span><span>QUI</span><span>SEX</span><span>SÁB</span>
+          </div>
+          <div id="cal-grid" class="grid grid-cols-7 gap-1 sm:gap-2 mt-2"></div>
+        </div>
+
+        <div class="lg:col-span-5 bg-white rounded-3xl border border-slate-200/90 shadow-sm overflow-hidden self-start w-full">
+          <div class="px-5 py-4 border-b border-slate-100">
+            <h3 id="cal-day-title" class="text-base font-bold text-slate-900">Dia</h3>
+            <p id="cal-day-summary" class="text-xs text-slate-500"></p>
+          </div>
+          <div id="cal-day-list" class="divide-y divide-slate-100"></div>
+        </div>
+      </div>
+
       <!-- Últimos Lançamentos / Estado Vazio com CTA -->
       <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm overflow-hidden">
         <div class="p-5 sm:p-6 border-b border-slate-100 flex items-center justify-between">
@@ -2755,6 +2824,9 @@
         document.getElementById('kpi-balance-status').textContent =
           txs.length === 0 ? 'Aguardando lançamentos' : (balance >= 0 ? 'Superávit no período' : 'Déficit no período');
 
+        renderEvolutionChart(txs);
+        renderCategorySpend(txs);
+        renderCalendar();
         renderRecentTransactions(txs);
       }
 
@@ -2810,6 +2882,245 @@
           used.add(e.color);
         });
         return entries;
+      }
+
+      // ==================== PAINEL: EVOLUÇÃO, GASTOS POR CATEGORIA E CALENDÁRIO ====================
+      let catSpendMode = 'planned';
+      let calSelectedDay = null;
+
+      // Curva suave sem "ultrapassar" os pontos (interpolação monotônica)
+      function smoothPath(pts) {
+        if (pts.length < 2) return pts.length ? 'M' + pts[0][0] + ' ' + pts[0][1] : '';
+        const n = pts.length, dx = [], dy = [], m = [], t = [];
+        for (let i = 0; i < n - 1; i++) { dx[i] = pts[i + 1][0] - pts[i][0]; dy[i] = pts[i + 1][1] - pts[i][1]; m[i] = dy[i] / dx[i]; }
+        t[0] = m[0]; t[n - 1] = m[n - 2];
+        for (let i = 1; i < n - 1; i++) t[i] = (m[i - 1] * m[i] <= 0) ? 0 : (m[i - 1] + m[i]) / 2;
+        for (let i = 0; i < n - 1; i++) {
+          if (m[i] === 0) { t[i] = 0; t[i + 1] = 0; continue; }
+          const a = t[i] / m[i], b = t[i + 1] / m[i], h = a * a + b * b;
+          if (h > 9) { const k = 3 / Math.sqrt(h); t[i] = k * a * m[i]; t[i + 1] = k * b * m[i]; }
+        }
+        let d = 'M' + pts[0][0].toFixed(1) + ' ' + pts[0][1].toFixed(1);
+        for (let i = 0; i < n - 1; i++) {
+          const c1x = pts[i][0] + dx[i] / 3, c1y = pts[i][1] + t[i] * dx[i] / 3;
+          const c2x = pts[i + 1][0] - dx[i] / 3, c2y = pts[i + 1][1] - t[i + 1] * dx[i] / 3;
+          d += ' C' + c1x.toFixed(1) + ' ' + c1y.toFixed(1) + ' ' + c2x.toFixed(1) + ' ' + c2y.toFixed(1) + ' ' + pts[i + 1][0].toFixed(1) + ' ' + pts[i + 1][1].toFixed(1);
+        }
+        return d;
+      }
+      function niceStep(range) {
+        const raw = range / 4;
+        const p = Math.pow(10, Math.floor(Math.log10(Math.max(raw, 1e-9))));
+        const f = raw / p;
+        return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 2.5 ? 2.5 : f <= 5 ? 5 : 10) * p;
+      }
+      function compactNum(v) {
+        const a = Math.abs(v);
+        if (a >= 1e6) return (v / 1e6).toLocaleString('pt-BR', { maximumFractionDigits: 1 }) + ' mi';
+        if (a >= 1e3) return (v / 1e3).toLocaleString('pt-BR', { maximumFractionDigits: 1 }) + ' mil';
+        return Math.round(v).toLocaleString('pt-BR');
+      }
+
+      function renderEvolutionChart(txs) {
+        const el = document.getElementById('evo-chart');
+        if (!el) return;
+        const y0 = state.currentYear, m0 = state.currentMonth;
+        const days = new Date(y0, m0 + 1, 0).getDate();
+        const mon = new Date(y0, m0, 1).toLocaleDateString('pt-BR', { month: 'short' }).replace('.', '');
+        document.getElementById('evo-subtitle').textContent = '01 de ' + mon + '. – ' + days + ' de ' + mon + '.';
+        const inc = new Array(days).fill(0), exp = new Array(days).fill(0);
+        txs.forEach(function (tx) {
+          if (txStatus(tx) !== 'paid') return; // evolução considera o que já entrou/saiu
+          const d = parseInt(String(tx.date).slice(8, 10), 10) - 1;
+          if (d < 0 || d >= days) return;
+          if (tx.type === 'income') inc[d] += Number(tx.amount) || 0; else exp[d] += Number(tx.amount) || 0;
+        });
+        const acc = []; let run = 0;
+        for (let i = 0; i < days; i++) { run += inc[i] - exp[i]; acc.push(run); }
+        const all = inc.concat(exp, acc, [0]);
+        let lo = Math.min.apply(null, all), hi = Math.max.apply(null, all);
+        if (hi === lo) hi = lo + 100;
+        const step = niceStep(hi - lo);
+        lo = Math.floor(lo / step) * step; hi = Math.ceil(hi / step) * step;
+        if (lo === 0 && Math.min.apply(null, acc) < 0) lo -= step;
+        const W = Math.max(280, Math.round(el.clientWidth || 340)), H = W < 500 ? 210 : 240;
+        const padL = 46, padR = 18, padT = 10, padB = 24;
+        const x = function (i) { return padL + i * (W - padL - padR) / Math.max(1, days - 1); };
+        const y = function (v) { return padT + (1 - (v - lo) / (hi - lo)) * (H - padT - padB); };
+        let grid = '';
+        for (let v = lo; v <= hi + 1e-9; v += step) {
+          const yy = y(v).toFixed(1);
+          grid += '<line x1="' + padL + '" x2="' + (W - padR) + '" y1="' + yy + '" y2="' + yy + '" stroke="#e2e8f0" stroke-dasharray="4 5"/>' +
+            '<text x="' + (padL - 6) + '" y="' + (Number(yy) + 4) + '" text-anchor="end" font-size="11" fill="#64748b">' + compactNum(v) + '</text>';
+        }
+        let xl = '';
+        const xStep = W < 500 ? 7 : 5;
+        for (let i = 0; i < days; i += xStep) {
+          const lx = Math.min(W - padR - 16, Math.max(padL, x(i)));
+          xl += '<text x="' + lx.toFixed(1) + '" y="' + (H - 5) + '" text-anchor="middle" font-size="11" fill="#64748b">' + String(i + 1).padStart(2, '0') + '/' + String(m0 + 1).padStart(2, '0') + '</text>';
+        }
+        const ptsI = inc.map(function (v, i) { return [x(i), y(v)]; });
+        const ptsE = exp.map(function (v, i) { return [x(i), y(v)]; });
+        const ptsA = acc.map(function (v, i) { return [x(i), y(v)]; });
+        const base = y(Math.max(lo, 0)).toFixed(1);
+        const area = function (pts) { return smoothPath(pts) + ' L' + pts[pts.length - 1][0].toFixed(1) + ' ' + base + ' L' + pts[0][0].toFixed(1) + ' ' + base + ' Z'; };
+        el.innerHTML =
+          '<svg viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" height="' + H + '" class="block max-w-full h-auto touch-pan-y">' +
+            '<defs>' +
+              '<linearGradient id="evoG" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#10b981" stop-opacity="0.18"/><stop offset="100%" stop-color="#10b981" stop-opacity="0"/></linearGradient>' +
+              '<linearGradient id="evoR" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#f43f5e" stop-opacity="0.15"/><stop offset="100%" stop-color="#f43f5e" stop-opacity="0"/></linearGradient>' +
+            '</defs>' + grid + xl +
+            '<path d="' + area(ptsI) + '" fill="url(#evoG)"/>' +
+            '<path d="' + area(ptsE) + '" fill="url(#evoR)"/>' +
+            '<path d="' + smoothPath(ptsI) + '" fill="none" stroke="#10b981" stroke-width="2.5" stroke-linecap="round"/>' +
+            '<path d="' + smoothPath(ptsE) + '" fill="none" stroke="#f43f5e" stroke-width="2.5" stroke-linecap="round"/>' +
+            '<path d="' + smoothPath(ptsA) + '" fill="none" stroke="#7c3aed" stroke-width="2.5" stroke-dasharray="6 5" stroke-linecap="round"/>' +
+            '<line id="evo-cursor" y1="' + padT + '" y2="' + (H - padB) + '" stroke="#94a3b8" stroke-dasharray="3 3" style="display:none"/>' +
+          '</svg>' +
+          '<div id="evo-tip" class="hidden absolute top-0 z-10 px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 shadow text-[11px] text-slate-700 whitespace-nowrap pointer-events-none"></div>';
+        const svg = el.querySelector('svg'), tip = document.getElementById('evo-tip'), cur = document.getElementById('evo-cursor');
+        const show = function (clientX) {
+          const r = svg.getBoundingClientRect();
+          const sx = (clientX - r.left) * (W / r.width);
+          let i = Math.round((sx - padL) / ((W - padL - padR) / Math.max(1, days - 1)));
+          i = Math.max(0, Math.min(days - 1, i));
+          cur.setAttribute('x1', x(i)); cur.setAttribute('x2', x(i)); cur.style.display = '';
+          tip.innerHTML = '<strong>' + String(i + 1).padStart(2, '0') + '/' + String(m0 + 1).padStart(2, '0') + '</strong>' +
+            ' • <span class="text-emerald-600">+' + formatBRL(inc[i]) + '</span> • <span class="text-rose-600">-' + formatBRL(exp[i]) + '</span> • <span class="text-violet-700">' + formatBRL(acc[i]) + '</span>';
+          tip.classList.remove('hidden');
+          const px = x(i) * r.width / W;
+          tip.style.left = Math.max(0, Math.min(r.width - tip.offsetWidth, px - tip.offsetWidth / 2)) + 'px';
+        };
+        svg.addEventListener('pointermove', function (e) { show(e.clientX); });
+        svg.addEventListener('pointerdown', function (e) { show(e.clientX); });
+        svg.addEventListener('pointerleave', function () { tip.classList.add('hidden'); cur.style.display = 'none'; });
+      }
+
+      function renderCategorySpend(txs) {
+        const body = document.getElementById('catspend-body');
+        if (!body) return;
+        document.querySelectorAll('[data-catspend-mode]').forEach(function (b) {
+          const on = b.getAttribute('data-catspend-mode') === catSpendMode;
+          b.className = 'px-3 py-1 rounded-full text-xs font-bold cursor-pointer transition ' + (on ? 'bg-violet-600 text-white' : 'text-slate-500 hover:text-slate-800');
+        });
+        document.getElementById('catspend-subtitle').textContent = catSpendMode === 'planned' ? 'Pago + a pagar neste período' : 'Somente o que já foi pago';
+        const byCat = {};
+        txs.forEach(function (tx) {
+          if (tx.type === 'income') return;
+          const st = txStatus(tx);
+          if (catSpendMode === 'paid' && st !== 'paid') return;
+          const k = tx.category || 'other_expense';
+          if (!byCat[k]) byCat[k] = { total: 0, pending: 0 };
+          byCat[k].total += Number(tx.amount) || 0;
+          if (st !== 'paid') byCat[k].pending += Number(tx.amount) || 0;
+        });
+        const entries = Object.keys(byCat).map(function (id) {
+          const info = getCategoryInfo('expense', id);
+          return { id: id, label: info.label, color: info.color, value: byCat[id].total, pending: byCat[id].pending };
+        }).sort(function (a, b) { return b.value - a.value; });
+        assignChartColors(entries);
+        const total = entries.reduce(function (a, e) { return a + e.value; }, 0);
+        if (!entries.length || total <= 0) {
+          body.innerHTML = '<div class="py-10 text-center"><p class="text-sm font-semibold text-slate-600">Sem gastos neste período</p><p class="text-xs text-slate-400 mt-1">' + (catSpendMode === 'paid' ? 'Nenhuma despesa paga ainda' : 'Cadastre uma despesa para ver o gráfico') + '</p></div>';
+          return;
+        }
+        const r = 62, circ = 2 * Math.PI * r, gap = entries.length > 1 ? 3 : 0;
+        let off = 0;
+        const arcs = entries.map(function (e) {
+          const len = Math.max(0, e.value / total * circ - gap);
+          const c = '<circle cx="80" cy="80" r="' + r + '" fill="none" stroke="' + e.color + '" stroke-width="20" stroke-dasharray="' + len.toFixed(2) + ' ' + circ.toFixed(2) + '" stroke-dashoffset="' + (-off).toFixed(2) + '" transform="rotate(-90 80 80)"/>';
+          off += e.value / total * circ;
+          return c;
+        }).join('');
+        body.innerHTML =
+          '<div class="relative w-44 h-44 mx-auto">' +
+            '<svg viewBox="0 0 160 160" class="w-full h-full">' + arcs + '</svg>' +
+            '<div class="absolute inset-0 flex items-center justify-center"><span class="text-base font-extrabold text-slate-900 tabular-nums">' + formatBRL(total) + '</span></div>' +
+          '</div>' +
+          '<div class="mt-5 space-y-4">' + entries.map(function (e) {
+            const pct = e.value / total * 100;
+            return '<div>' +
+              '<div class="flex items-start justify-between gap-3">' +
+                '<span class="flex items-center gap-2.5 text-sm font-medium text-slate-800 min-w-0"><span class="w-3 h-3 rounded-full shrink-0" style="background:' + e.color + '"></span><span class="truncate">' + escapeHtml(e.label) + '</span></span>' +
+                '<span class="text-right shrink-0"><span class="block text-xs text-slate-500">' + Math.round(pct) + '%</span><span class="block text-sm font-bold text-slate-900 tabular-nums">' + formatBRL(e.value) + '</span></span>' +
+              '</div>' +
+              '<div class="w-full bg-slate-100 h-2 rounded-full overflow-hidden mt-1.5"><div class="h-2 rounded-full" style="width:' + Math.max(1.5, pct).toFixed(1) + '%;background:' + e.color + '"></div></div>' +
+              (catSpendMode === 'planned' && e.pending > 0 ? '<p class="text-[11px] text-slate-500 mt-1">a pagar ' + formatBRL(e.pending) + '</p>' : '') +
+            '</div>';
+          }).join('') + '</div>';
+      }
+
+      function calDotClass(tx) {
+        const st = txStatus(tx);
+        if (st === 'overdue') return 'bg-rose-500';
+        if (st === 'planned') return 'bg-amber-500';
+        return tx.type === 'income' ? 'bg-emerald-500' : 'bg-slate-500';
+      }
+      function renderCalendar() {
+        const grid = document.getElementById('cal-grid');
+        if (!grid) return;
+        const y0 = state.currentYear, m0 = state.currentMonth;
+        const t = todayIso();
+        const title = new Date(y0, m0, 1).toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
+        document.getElementById('cal-title').textContent = title.charAt(0).toUpperCase() + title.slice(1);
+        const prefix = y0 + '-' + String(m0 + 1).padStart(2, '0');
+        if (!calSelectedDay || calSelectedDay.slice(0, 7) !== prefix) {
+          calSelectedDay = t.slice(0, 7) === prefix ? t : prefix + '-01';
+        }
+        const byDay = {};
+        state.transactions.forEach(function (tx) {
+          const d = String(tx.date || '');
+          (byDay[d] = byDay[d] || []).push(tx);
+        });
+        const first = new Date(y0, m0, 1);
+        const start = new Date(y0, m0, 1 - first.getDay());
+        const lastDay = new Date(y0, m0 + 1, 0);
+        const cells = 42; // sempre 6 semanas, como no calendário de referência
+        let html = '';
+        for (let i = 0; i < cells; i++) {
+          const d = new Date(start.getFullYear(), start.getMonth(), start.getDate() + i);
+          const iso = isoDate(d);
+          const inMonth = d.getMonth() === m0;
+          const list = byDay[iso] || [];
+          const dotSet = [];
+          list.forEach(function (tx) { const c = calDotClass(tx); if (dotSet.indexOf(c) === -1) dotSet.push(c); });
+          const order = ['bg-slate-500', 'bg-emerald-500', 'bg-amber-500', 'bg-rose-500'];
+          dotSet.sort(function (a, b) { return order.indexOf(a) - order.indexOf(b); });
+          const isToday = iso === t, isSel = iso === calSelectedDay;
+          html += '<button type="button" data-cal-day="' + iso + '" class="relative h-14 sm:h-20 rounded-2xl border text-left px-2 pt-1.5 transition cursor-pointer ' +
+            (inMonth ? 'bg-violet-50/50 border-slate-200 hover:border-violet-300' : 'bg-slate-50/60 border-transparent opacity-60') +
+            (isSel ? ' ring-2 ring-violet-600 border-violet-600' : (isToday ? ' ring-2 ring-violet-300' : '')) + '">' +
+            '<span class="text-sm sm:text-base font-bold ' + (isToday ? 'text-violet-700' : (inMonth ? 'text-slate-800' : 'text-slate-500')) + '">' + d.getDate() + '</span>' +
+            '<span class="absolute left-2 bottom-1.5 flex gap-1">' + dotSet.map(function (c) { return '<span class="w-2 h-2 rounded-full ' + c + '"></span>'; }).join('') + '</span>' +
+          '</button>';
+        }
+        grid.innerHTML = html;
+
+        // Lançamentos do dia selecionado
+        const dayList = (byDay[calSelectedDay] || []).slice().sort(function (a, b) { return (a.type === b.type) ? 0 : (a.type === 'income' ? -1 : 1); });
+        const dObj = new Date(Number(calSelectedDay.slice(0, 4)), Number(calSelectedDay.slice(5, 7)) - 1, Number(calSelectedDay.slice(8, 10)));
+        const dTitle = dObj.toLocaleDateString('pt-BR', { weekday: 'long', day: '2-digit', month: 'long' });
+        document.getElementById('cal-day-title').textContent = dTitle.charAt(0).toUpperCase() + dTitle.slice(1);
+        let inSum = 0, outSum = 0;
+        dayList.forEach(function (tx) { if (tx.type === 'income') inSum += Number(tx.amount) || 0; else outSum += Number(tx.amount) || 0; });
+        document.getElementById('cal-day-summary').textContent = dayList.length
+          ? dayList.length + (dayList.length === 1 ? ' lançamento' : ' lançamentos') + ' • Entradas ' + formatBRL(inSum) + ' • Saídas ' + formatBRL(outSum)
+          : 'Nenhum lançamento neste dia';
+        document.getElementById('cal-day-list').innerHTML = dayList.map(function (tx) {
+          const isIncome = tx.type === 'income';
+          const cat = getCategoryInfo(tx.type, tx.category);
+          return '<div class="px-5 py-3 flex items-start justify-between gap-3">' +
+            '<div class="min-w-0">' +
+              '<p class="text-sm font-semibold text-slate-800 break-words">' + escapeHtml(tx.description) + '</p>' +
+              '<p class="text-xs text-slate-500">' + escapeHtml(cat.label) + '</p>' +
+              '<div class="mt-1">' + chipsHtml(tx) + '</div>' +
+            '</div>' +
+            '<div class="flex flex-col items-end gap-1.5 shrink-0">' +
+              '<span class="text-sm font-extrabold tabular-nums ' + (isIncome ? 'text-emerald-600' : 'text-rose-600') + '">' + (isIncome ? '+ ' : '- ') + formatBRL(tx.amount) + '</span>' +
+              payButtonHtml(tx, 'px-2.5 py-1') +
+            '</div>' +
+          '</div>';
+        }).join('') || '<div class="px-5 py-8 text-center text-xs text-slate-400">Toque em outro dia do calendário para ver os lançamentos</div>';
       }
 
       function renderDonutChart(expenseByCat, totalExpense) {
@@ -3991,6 +4302,40 @@
           btn.addEventListener('click', function () {
             switchTab(btn.getAttribute('data-tab'));
           });
+        });
+
+        document.getElementById('evo-see-statement').addEventListener('click', function () { switchTab('reports'); });
+        document.querySelectorAll('[data-catspend-mode]').forEach(function (b) {
+          b.addEventListener('click', function () {
+            catSpendMode = b.getAttribute('data-catspend-mode');
+            renderCategorySpend(getMonthTransactions(state.currentYear, state.currentMonth));
+          });
+        });
+        document.getElementById('cal-prev').addEventListener('click', function () { document.getElementById('prev-month-btn').click(); });
+        document.getElementById('cal-next').addEventListener('click', function () { document.getElementById('next-month-btn').click(); });
+        document.getElementById('cal-today').addEventListener('click', function () {
+          const n = new Date();
+          state.currentYear = n.getFullYear();
+          state.currentMonth = n.getMonth();
+          calSelectedDay = todayIso();
+          renderAll();
+        });
+        document.getElementById('tab-dashboard').addEventListener('click', function (e) {
+          const day = e.target.closest('[data-cal-day]');
+          if (day) {
+            const iso = day.getAttribute('data-cal-day');
+            const py = Number(iso.slice(0, 4)), pm = Number(iso.slice(5, 7)) - 1;
+            calSelectedDay = iso;
+            if (py !== state.currentYear || pm !== state.currentMonth) {
+              state.currentYear = py; state.currentMonth = pm;
+              renderAll();
+            } else {
+              renderCalendar();
+            }
+            return;
+          }
+          const pay = e.target.closest('[data-pay-tx]');
+          if (pay) markTxPaid(pay.getAttribute('data-pay-tx'));
         });
 
         document.getElementById('dash-see-all-btn').addEventListener('click', function () {
