@@ -3233,31 +3233,33 @@
           }).join('') + '</div>';
       }
 
-      // Cartão "Saldo do Dia": entradas - saídas do dia (hoje ou o dia escolhido no calendário)
+      // Cartão "Saldo do Dia": mesmo saldo acumulado do extrato (Relatórios) ao fim do dia
+      // = todas as entradas - todas as saídas com data até o dia (hoje ou o dia escolhido no calendário)
       function renderDayBalanceCard() {
         const el = document.getElementById('kpi-day-balance');
         if (!el) return;
         const t = todayIso();
         const prefix = state.currentYear + '-' + String(state.currentMonth + 1).padStart(2, '0');
         const day = calSelectedDay && calSelectedDay.slice(0, 7) === prefix ? calSelectedDay : (t.slice(0, 7) === prefix ? t : prefix + '-01');
-        let tin = 0, tout = 0, pend = 0, count = 0, acc = 0;
+        let bal = 0, realized = 0, tin = 0, tout = 0, count = 0;
         state.transactions.forEach(function (tx) {
           const d = String(tx.date || '');
+          if (!d || d > day) return;
           const v = Number(tx.amount) || 0;
-          if (d.slice(0, 7) === prefix && d <= day) acc += tx.type === 'income' ? v : -v;
-          if (d !== day) return;
-          count++;
-          if (tx.type === 'income') tin += v; else tout += v;
-          if (txStatus(tx) !== 'paid') pend += v;
+          const signed = tx.type === 'income' ? v : -v;
+          bal += signed;
+          if (txStatus(tx) === 'paid') realized += signed;
+          if (d === day) { count++; if (tx.type === 'income') tin += v; else tout += v; }
         });
-        const net = tin - tout;
         document.getElementById('kpi-day-label').textContent = 'Saldo do Dia' + (day === t ? ' • Hoje' : ' • ' + formatDateBR(day).slice(0, 5));
-        el.textContent = formatBRL(net);
-        el.className = 'text-2xl font-extrabold tracking-tight tabular-nums ' + (net < 0 ? 'text-rose-600' : 'text-violet-600');
+        el.textContent = formatBRL(bal);
+        el.className = 'text-2xl font-extrabold tracking-tight tabular-nums ' + (bal < 0 ? 'text-rose-600' : 'text-violet-600');
         document.getElementById('kpi-day-detail').textContent = count
-          ? '+ ' + formatBRL(tin) + ' • - ' + formatBRL(tout) + (pend > 0 ? ' • ' + formatBRL(pend) + ' em aberto' : '')
+          ? 'No dia: + ' + formatBRL(tin) + ' • - ' + formatBRL(tout)
           : (day === t ? 'Sem lançamentos hoje' : 'Sem lançamentos neste dia');
-        document.getElementById('kpi-day-acc').textContent = 'Acumulado no mês até ' + formatDateBR(day).slice(0, 5) + ': ' + formatBRL(acc);
+        document.getElementById('kpi-day-acc').textContent = Math.abs(realized - bal) > 0.004
+          ? 'Realizado (pago/recebido): ' + formatBRL(realized)
+          : 'Saldo acumulado conforme o extrato';
       }
 
       function calDotClass(tx) {
