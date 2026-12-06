@@ -248,7 +248,7 @@
     <!-- ==================== ABA 1: PAINEL GERAL ==================== -->
     <section id="tab-dashboard" class="tab-panel is-active space-y-6">
       <!-- Cards de KPIs -->
-      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-5">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
         <div class="bg-white rounded-2xl p-5 border border-slate-200/90 shadow-sm">
           <div class="flex items-center justify-between mb-2">
             <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Receitas do Mês</span>
@@ -274,6 +274,18 @@
           </div>
           <p id="kpi-balance" class="text-2xl font-extrabold text-blue-600 tracking-tight">R$ 0,00</p>
           <p id="kpi-balance-status" class="text-xs text-slate-500 mt-1">Aguardando lançamentos</p>
+        </div>
+
+        <div class="bg-white rounded-2xl p-5 border border-slate-200/90 shadow-sm">
+          <div class="flex items-center justify-between mb-2">
+            <span id="kpi-day-label" class="text-xs font-semibold uppercase tracking-wider text-slate-500">Saldo do Dia</span>
+            <span class="w-8 h-8 rounded-xl bg-violet-50 text-violet-600 flex items-center justify-center">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path stroke-linecap="round" d="M3 10h18M8 3v4M16 3v4"/></svg>
+            </span>
+          </div>
+          <p id="kpi-day-balance" class="text-2xl font-extrabold text-violet-600 tracking-tight tabular-nums">R$ 0,00</p>
+          <p id="kpi-day-detail" class="text-xs text-slate-500 mt-1">Sem lançamentos hoje</p>
+          <p id="kpi-day-acc" class="text-[11px] text-slate-400 mt-0.5"></p>
         </div>
       </div>
 
@@ -3221,6 +3233,33 @@
           }).join('') + '</div>';
       }
 
+      // Cartão "Saldo do Dia": entradas - saídas do dia (hoje ou o dia escolhido no calendário)
+      function renderDayBalanceCard() {
+        const el = document.getElementById('kpi-day-balance');
+        if (!el) return;
+        const t = todayIso();
+        const prefix = state.currentYear + '-' + String(state.currentMonth + 1).padStart(2, '0');
+        const day = calSelectedDay && calSelectedDay.slice(0, 7) === prefix ? calSelectedDay : (t.slice(0, 7) === prefix ? t : prefix + '-01');
+        let tin = 0, tout = 0, pend = 0, count = 0, acc = 0;
+        state.transactions.forEach(function (tx) {
+          const d = String(tx.date || '');
+          const v = Number(tx.amount) || 0;
+          if (d.slice(0, 7) === prefix && d <= day) acc += tx.type === 'income' ? v : -v;
+          if (d !== day) return;
+          count++;
+          if (tx.type === 'income') tin += v; else tout += v;
+          if (txStatus(tx) !== 'paid') pend += v;
+        });
+        const net = tin - tout;
+        document.getElementById('kpi-day-label').textContent = 'Saldo do Dia' + (day === t ? ' • Hoje' : ' • ' + formatDateBR(day).slice(0, 5));
+        el.textContent = formatBRL(net);
+        el.className = 'text-2xl font-extrabold tracking-tight tabular-nums ' + (net < 0 ? 'text-rose-600' : 'text-violet-600');
+        document.getElementById('kpi-day-detail').textContent = count
+          ? '+ ' + formatBRL(tin) + ' • - ' + formatBRL(tout) + (pend > 0 ? ' • ' + formatBRL(pend) + ' em aberto' : '')
+          : (day === t ? 'Sem lançamentos hoje' : 'Sem lançamentos neste dia');
+        document.getElementById('kpi-day-acc').textContent = 'Acumulado no mês até ' + formatDateBR(day).slice(0, 5) + ': ' + formatBRL(acc);
+      }
+
       function calDotClass(tx) {
         const st = txStatus(tx);
         if (st === 'overdue') return 'bg-rose-500';
@@ -3266,6 +3305,8 @@
           '</button>';
         }
         grid.innerHTML = html;
+
+        renderDayBalanceCard();
 
         // Lançamentos do dia selecionado
         const dayList = (byDay[calSelectedDay] || []).slice().sort(function (a, b) { return (a.type === b.type) ? 0 : (a.type === 'income' ? -1 : 1); });
