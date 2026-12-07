@@ -918,8 +918,8 @@
     <div class="modal-card bg-white rounded-2xl max-w-lg w-full shadow-2xl border border-slate-200 overflow-hidden">
       <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
         <div>
-          <h3 id="sync-modal-title" class="text-base font-bold text-slate-900">Atualização Automática &amp; App</h3>
-          <p class="text-[11px] text-slate-500">Todos os lançamentos são carregados e atualizados automaticamente ao abrir a URL</p>
+          <h3 id="sync-modal-title" class="text-base font-bold text-slate-900">Configurações</h3>
+          <p class="text-[11px] text-slate-500">Senha de acesso aos seus dados</p>
         </div>
         <button type="button" id="close-sync-modal-btn" class="text-slate-400 hover:text-slate-700 p-1.5 rounded-lg cursor-pointer" aria-label="Fechar">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
@@ -930,7 +930,7 @@
         <div id="sync-form-feedback" class="hidden p-3 rounded-xl text-xs font-semibold"></div>
 
         <!-- Fonte Automática de Dados Atualizados via URL (ex: dados.json no Render/GitHub) -->
-        <div class="p-4 rounded-xl bg-blue-50/70 border border-blue-200/80 space-y-3">
+        <div class="hidden p-4 rounded-xl bg-blue-50/70 border border-blue-200/80 space-y-3">
           <div class="flex items-center justify-between gap-2">
             <span class="text-xs font-bold text-blue-900">1. Leitura Automática ao Abrir a URL</span>
             <span id="sync-badge-state" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">Automático</span>
@@ -953,7 +953,7 @@
         </div>
 
         <!-- Envio Automático para o GitHub (Gatilho de Deploy no Render) -->
-        <div class="p-4 rounded-xl bg-indigo-50/70 border border-indigo-200/80 space-y-3">
+        <div class="hidden p-4 rounded-xl bg-indigo-50/70 border border-indigo-200/80 space-y-3">
           <div class="flex items-center justify-between gap-2">
             <span class="text-xs font-bold text-indigo-950">2. Envio Automático Após Novos Lançamentos (Servidor &rarr; GitHub &rarr; Render)</span>
             <span id="github-auto-badge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-800">Auto Ativo</span>
@@ -1006,7 +1006,7 @@
         </div>
 
         <!-- Como Instalar no Celular / PC após publicar no Render -->
-        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+        <div class="hidden p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
           <div class="flex items-center justify-between gap-2">
             <span class="text-xs font-bold text-slate-800">3. Instalar como Aplicativo (Render + Celular)</span>
             <button type="button" id="modal-install-pwa-btn" class="hidden px-3 py-1 text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg cursor-pointer">
@@ -1037,7 +1037,7 @@
         </div>
 
         <!-- Backup / Transferência Manual via JSON -->
-        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5">
+        <div class="hidden p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5">
           <span class="block text-xs font-bold text-slate-800">4. Exportar ou Importar Dados (Arquivo JSON)</span>
           <div class="flex flex-wrap gap-2">
             <button type="button" id="export-json-backup-btn" class="px-3.5 py-2 text-xs font-semibold bg-slate-900 hover:bg-slate-800 text-white rounded-xl transition cursor-pointer">
@@ -1994,7 +1994,7 @@
         }
         createBtn.classList.toggle('hidden', lockEnabled);
         changeBtn.classList.toggle('hidden', !lockEnabled);
-        lockBtn.classList.toggle('hidden', !lockEnabled);
+        lockBtn.classList.add('hidden'); // para bloquear, use o botão Sair no topo
       }
 
       function decideAuthScreen() {
