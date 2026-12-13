@@ -284,7 +284,7 @@ begin
         'subject', 'Gon$Eleni: seu acesso foi liberado',
         'text', 'Olá ' || t.nome || E',\n\nSeu acesso ao Gon$Eleni foi liberado.\n\n' ||
           case when t.pass_hash is null
-            then E'Abra o app em https://gon-eleni.onrender.com, toque em "Entrar com código por e-mail", digite o código que vamos enviar e crie a sua senha.'
+            then E'Abra o app em https://gon-eleni.onrender.com, toque em "Esqueci a senha / primeiro acesso", digite o seu e-mail e depois o código que vamos enviar, e crie a sua senha.'
             else E'Abra o app em https://gon-eleni.onrender.com e entre com o seu e-mail e senha.' end
       ));
     end if;
