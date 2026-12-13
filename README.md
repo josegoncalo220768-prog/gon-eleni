@@ -3,5 +3,5 @@
 App estático (HTML único) publicado no Render: https://gon-eleni.onrender.com
 
 - `index.html` — aplicativo
-- `dados.json` — lançamentos, metas e categorias (criptografado com a senha do usuário)
+- `supabase/` — servidor de login e dados (cada usuário com seus próprios lançamentos, aprovação pelo administrador)
 - `manifest.webmanifest`, `sw.js`, `icon-*.png` — instalação como app (PWA)

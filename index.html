@@ -984,21 +984,6 @@
           <div id="admin-users-list" class="space-y-2"></div>
         </div>
 
-        <!-- Importar dados dos apps antigos (só administrador) -->
-        <div id="import-section" class="hidden p-4 rounded-xl bg-blue-50/70 border border-blue-200/80 space-y-2.5">
-          <span class="block text-xs font-bold text-blue-950">Importar dados de um app anterior</span>
-          <p class="text-[11px] text-slate-600 leading-relaxed">Traz os lançamentos do Gon$Eleni antigo para a sua conta. Use a senha que você usava no app antigo. Os dados atuais da sua conta serão substituídos.</p>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-            <select id="imp-source" class="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500">
-              <option value="gon-eleni">Gon$Eleni (antigo)</option>
-            </select>
-            <input type="password" id="imp-password" placeholder="Senha do app antigo" autocomplete="off" class="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500" />
-          </div>
-          <div class="flex items-center justify-between gap-2">
-            <span id="imp-status" class="text-[11px] text-slate-500"></span>
-            <button type="button" id="imp-btn" class="px-3.5 py-2 text-xs font-semibold bg-blue-600 hover:bg-blue-700 text-white rounded-xl transition cursor-pointer shrink-0">Importar</button>
-          </div>
-        </div>
       </div>
     </div>
   </div>
@@ -1433,11 +1418,6 @@
       // código, aguardam a aprovação do administrador e então criam a senha.
       const API_ENDPOINT = 'https://vosfrczpuzvxpincyyvz.supabase.co/functions/v1/gon-eleni-api';
       const SESSION_KEY = 'goneleni_session_v2';
-      const PBKDF2_ITER = 250000;
-      const LEGACY_FORMATS = ['goneleni-enc', 'finflow-enc', 'casafin-enc'];
-      const LEGACY_SOURCES = {
-        'gon-eleni': 'https://raw.githubusercontent.com/josegoncalo220768-prog/gon-eleni/main/dados.json'
-      };
 
       // Limpa o que as versões anteriores (senha única + arquivo criptografado) guardavam no aparelho
       (function cleanupLegacyStorage() {
@@ -1466,34 +1446,6 @@
       let adminUsers = [];
 
       // ---------- Utilidades ----------
-      function bytesToB64(bytes) {
-        let bin = '';
-        const arr = new Uint8Array(bytes);
-        for (let i = 0; i < arr.length; i++) bin += String.fromCharCode(arr[i]);
-        return btoa(bin);
-      }
-      function b64ToBytes(b64) {
-        const bin = atob(String(b64 || ''));
-        const out = new Uint8Array(bin.length);
-        for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
-        return out;
-      }
-      function isEnvelope(obj) {
-        return !!(obj && typeof obj === 'object' && LEGACY_FORMATS.indexOf(obj.format) !== -1 && obj.data && obj.iv && obj.kdf);
-      }
-      async function deriveKey(password, saltBytes, iterations) {
-        const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(password), 'PBKDF2', false, ['deriveKey']);
-        return crypto.subtle.deriveKey(
-          { name: 'PBKDF2', salt: saltBytes, iterations: iterations, hash: 'SHA-256' },
-          base, { name: 'AES-GCM', length: 256 }, false, ['decrypt']
-        );
-      }
-      async function decryptEnvelope(env, key) {
-        const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64ToBytes(env.iv) }, key, b64ToBytes(env.data));
-        const payload = JSON.parse(new TextDecoder().decode(plain));
-        if (!payload.updatedAt) payload.updatedAt = env.updatedAt;
-        return payload;
-      }
       function clone(v) { return v == null ? v : JSON.parse(JSON.stringify(v)); }
 
       // ---------- Comunicação com o servidor ----------
@@ -2037,16 +1989,10 @@
         hideAuthScreen();
         renderAll();
         updateAccountUI();
-        const isFirst = !cache;
         await pullRemote(false);
         if (localDirty) schedulePush();
         if (session && session.user.isAdmin) refreshAdminUsers();
-        if (isFirst && remoteVersion === 0 && !(state.transactions || []).length && session.user.isAdmin) {
-          showToast('Bem-vindo! Se você usava um app anterior, importe os dados em Configurações.');
-          openSettings();
-        } else {
-          showToast('Bem-vindo, ' + (session.user.nome || '').split(' ')[0] + '!');
-        }
+        showToast('Bem-vindo, ' + (session.user.nome || '').split(' ')[0] + '!');
       }
 
       function resetDataState() {
@@ -2128,7 +2074,6 @@
         badge.textContent = u.isAdmin ? 'Administrador' : 'Usuário';
         badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full ' + (u.isAdmin ? 'bg-indigo-100 text-indigo-800' : 'bg-emerald-100 text-emerald-800');
         document.getElementById('admin-section').classList.toggle('hidden', !u.isAdmin);
-        document.getElementById('import-section').classList.toggle('hidden', !u.isAdmin);
         const initials = String(u.nome || u.email || '?').trim().split(/\s+/).filter(Boolean);
         document.getElementById('user-chip-initials').textContent = ((initials[0] || '?')[0] + (initials.length > 1 ? initials[initials.length - 1][0] : '')).toUpperCase();
         document.getElementById('user-chip-name').textContent = (u.nome || '') + (u.isAdmin ? ' (administrador)' : '');
@@ -2143,7 +2088,6 @@
       }
       function openSettings() {
         updateAccountUI();
-        document.getElementById('imp-status').textContent = '';
         if (session && session.user.isAdmin) refreshAdminUsers();
         document.getElementById('sync-modal').classList.add('is-open');
       }
@@ -2218,40 +2162,6 @@
         refreshAdminUsers();
       }
 
-      async function importLegacy() {
-        if (!session || !session.user.isAdmin) return;
-        const source = document.getElementById('imp-source').value;
-        const pwd = document.getElementById('imp-password').value;
-        const status = document.getElementById('imp-status');
-        const setStatus = function (t, err) { status.textContent = t; status.className = 'text-[11px] ' + (err ? 'text-rose-600 font-semibold' : 'text-slate-600'); };
-        if (!pwd) { setStatus('Digite a senha do app antigo.', true); return; }
-        if (!window.crypto || !crypto.subtle) { setStatus('Navegador sem suporte. Abra pelo endereço https://.', true); return; }
-        setStatus('Buscando dados...');
-        let env;
-        try {
-          const resp = await fetch(LEGACY_SOURCES[source] + '?t=' + Date.now(), { cache: 'no-store' });
-          env = resp.ok ? await resp.json() : null;
-        } catch (e) { env = null; }
-        if (!isEnvelope(env)) { setStatus('Não foi possível ler os dados do app antigo.', true); return; }
-        setStatus('Abrindo com a senha...');
-        let payload;
-        try {
-          const key = await deriveKey(pwd, b64ToBytes(env.kdf.salt), Number(env.kdf.iter) || PBKDF2_ITER);
-          payload = await decryptEnvelope(env, key);
-        } catch (e) { setStatus('Senha incorreta para esse app.', true); return; }
-        const n = (payload.transactions || []).length;
-        if ((state.transactions || []).length && !confirm('Substituir os ' + state.transactions.length + ' lançamentos atuais da sua conta pelos ' + n + ' do app antigo?')) {
-          setStatus('Importação cancelada.');
-          return;
-        }
-        applySerializablePayload(payload);
-        saveState();
-        renderAll();
-        document.getElementById('imp-password').value = '';
-        setStatus(n + ' lançamentos importados.');
-        showToast('Dados importados: ' + n + ' lançamentos.');
-      }
-
       function wireAuthUI() {
         document.getElementById('auth-form').addEventListener('submit', handleAuthSubmit);
         document.getElementById('auth-cancel-btn').addEventListener('click', function () {
@@ -2276,7 +2186,6 @@
           const b = e.target.closest('[data-admin-action]');
           if (b) handleAdminAction(b.getAttribute('data-admin-action'), b.getAttribute('data-user-id'));
         });
-        document.getElementById('imp-btn').addEventListener('click', importLegacy);
         updateSecurityUI();
       }
 
