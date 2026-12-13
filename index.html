@@ -976,8 +976,8 @@
           <div id="admin-users-list" class="space-y-2"></div>
         </div>
 
-        <!-- Importar dados dos apps antigos -->
-        <div class="p-4 rounded-xl bg-blue-50/70 border border-blue-200/80 space-y-2.5">
+        <!-- Importar dados dos apps antigos (só administrador) -->
+        <div id="import-section" class="hidden p-4 rounded-xl bg-blue-50/70 border border-blue-200/80 space-y-2.5">
           <span class="block text-xs font-bold text-blue-950">Importar dados de um app anterior</span>
           <p class="text-[11px] text-slate-600 leading-relaxed">Traz os lançamentos do Gon$Eleni ou do Casa$Finanças antigos para a sua conta. Use a senha que você usava naquele app. Os dados atuais da sua conta serão substituídos.</p>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -2035,9 +2035,9 @@
         await pullRemote(false);
         if (localDirty) schedulePush();
         if (session && session.user.isAdmin) refreshAdminUsers();
-        if (isFirst && remoteVersion === 0 && !(state.transactions || []).length) {
+        if (isFirst && remoteVersion === 0 && !(state.transactions || []).length && session.user.isAdmin) {
           showToast('Bem-vindo! Se você usava um app anterior, importe os dados em Configurações.');
-          if (session.user.isAdmin) openSettings();
+          openSettings();
         } else {
           showToast('Bem-vindo, ' + (session.user.nome || '').split(' ')[0] + '!');
         }
@@ -2122,6 +2122,7 @@
         badge.textContent = u.isAdmin ? 'Administrador' : 'Usuário';
         badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full ' + (u.isAdmin ? 'bg-indigo-100 text-indigo-800' : 'bg-emerald-100 text-emerald-800');
         document.getElementById('admin-section').classList.toggle('hidden', !u.isAdmin);
+        document.getElementById('import-section').classList.toggle('hidden', !u.isAdmin);
         updateSecurityUI();
       }
       function openSettings() {
@@ -2190,6 +2191,7 @@
       }
 
       async function importLegacy() {
+        if (!session || !session.user.isAdmin) return;
         const source = document.getElementById('imp-source').value;
         const pwd = document.getElementById('imp-password').value;
         const status = document.getElementById('imp-status');
