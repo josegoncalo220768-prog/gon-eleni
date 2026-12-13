@@ -10,7 +10,7 @@ const ALLOWED_ORIGINS = (Deno.env.get("ALLOWED_ORIGINS") ?? "https://gon-eleni.o
   .split(",").map((s) => s.trim()).filter(Boolean);
 const ACTIONS = new Set([
   "send_code", "verify_code", "login", "me", "logout", "set_password",
-  "data_get", "data_put", "admin_list", "admin_set", "admin_delete",
+  "data_get", "data_put", "admin_list", "admin_set", "admin_delete", "admin_invite", "admin_extend",
 ]);
 const MAX_BYTES = 6_000_000;
 

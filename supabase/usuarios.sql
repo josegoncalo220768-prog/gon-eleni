@@ -49,6 +49,11 @@ create table if not exists gon.data (
   updated_at timestamptz not null default now()
 );
 
+-- Convite de teste (período em dias, que começa no primeiro acesso)
+alter table gon.users add column if not exists invited_at timestamptz;
+alter table gon.users add column if not exists trial_days int;
+alter table gon.users add column if not exists trial_until timestamptz;
+
 alter table gon.users enable row level security;
 alter table gon.codes enable row level security;
 alter table gon.sessions enable row level security;
@@ -71,11 +76,15 @@ create or replace function gon.user_json(u gon.users) returns jsonb
 language sql stable as $$
   select jsonb_build_object(
     'id', u.id, 'email', u.email, 'nome', u.nome, 'status', u.status,
-    'isAdmin', u.is_admin, 'hasPassword', u.pass_hash is not null
+    'isAdmin', u.is_admin, 'hasPassword', u.pass_hash is not null,
+    'trialUntil', u.trial_until
   )
 $$;
 
 -- Cria sessão e devolve o token (só o hash fica guardado)
+create or replace function gon.trial_expired(u gon.users) returns boolean
+language sql stable as $$ select not u.is_admin and u.trial_until is not null and u.trial_until <= now() $$;
+
 create or replace function gon.new_session(p_user uuid, p_via_code boolean, p_remember boolean) returns text
 language plpgsql set search_path = gon, extensions, pg_temp as $$
 declare v_token text := encode(extensions.gen_random_bytes(32), 'hex');
@@ -164,7 +173,9 @@ begin
         update gon.users set email_verified = true, verified_at = now(), status = 'aprovado', is_admin = true, approved_at = now()
           where id = t.id returning * into t;
       else
-        update gon.users set email_verified = true, verified_at = now() where id = t.id returning * into t;
+        update gon.users set email_verified = true, verified_at = now(),
+          trial_until = case when trial_days is not null and trial_until is null then now() + make_interval(days => trial_days) else trial_until end
+          where id = t.id returning * into t;
         if t.status = 'pendente' then
           v_mail := jsonb_build_array(jsonb_build_object(
             'to', gon.admin_email(),
@@ -176,6 +187,7 @@ begin
       end if;
     end if;
     if t.status = 'bloqueado' then return gon.err('blocked', 403); end if;
+    if gon.trial_expired(t) then return gon.err('trial_expired', 403); end if;
     update gon.users set fail_count = 0, locked_until = null where id = t.id;
     v_token := gon.new_session(t.id, true, v_remember);
     return jsonb_build_object('ok', true, 'token', v_token, 'user', gon.user_json(t), 'mail', v_mail);
@@ -186,6 +198,7 @@ begin
     if t.locked_until is not null and t.locked_until > now() then return gon.err('locked', 429); end if;
     if t.status = 'bloqueado' then return gon.err('blocked', 403); end if;
     if t.status = 'pendente' then return gon.err('pending', 403); end if;
+    if gon.trial_expired(t) then return gon.err('trial_expired', 403); end if;
     if t.pass_hash is null then return gon.err('no_password', 403); end if;
     if extensions.crypt(coalesce(b->>'password', ''), t.pass_hash) <> t.pass_hash then
       update gon.users set
@@ -204,6 +217,11 @@ begin
   if u.status = 'bloqueado' then
     delete from gon.sessions where user_id = u.id;
     return gon.err('blocked', 403);
+  end if;
+
+  if gon.trial_expired(u) then
+    delete from gon.sessions where user_id = u.id;
+    return gon.err('trial_expired', 403);
   end if;
 
   if p_action = 'me' then
@@ -263,9 +281,11 @@ begin
       select jsonb_agg(jsonb_build_object(
         'id', x.id, 'email', x.email, 'nome', x.nome, 'status', x.status, 'isAdmin', x.is_admin,
         'hasPassword', x.pass_hash is not null, 'createdAt', x.created_at,
-        'approvedAt', x.approved_at, 'lastLoginAt', x.last_login_at
+        'approvedAt', x.approved_at, 'lastLoginAt', x.last_login_at,
+        'emailVerified', x.email_verified, 'invitedAt', x.invited_at,
+        'trialDays', x.trial_days, 'trialUntil', x.trial_until
       ) order by (x.status = 'pendente') desc, x.created_at desc)
-      from gon.users x where x.email_verified
+      from gon.users x where x.email_verified or x.invited_at is not null
     ), '[]'::jsonb));
 
   elsif p_action = 'admin_set' then
@@ -275,7 +295,9 @@ begin
     if not found then return gon.err('not_found', 404); end if;
     if t.id = u.id then return gon.err('self', 400); end if;
     update gon.users set status = v_status,
-      approved_at = case when v_status = 'aprovado' then now() else approved_at end
+      approved_at = case when v_status = 'aprovado' then now() else approved_at end,
+      trial_days = case when v_status = 'aprovado' then null else trial_days end,
+      trial_until = case when v_status = 'aprovado' then null else trial_until end
       where id = t.id returning * into t;
     if v_status <> 'aprovado' then delete from gon.sessions where user_id = t.id; end if;
     if v_status = 'aprovado' then
@@ -289,6 +311,43 @@ begin
       ));
     end if;
     return jsonb_build_object('ok', true, 'mail', v_mail);
+
+  elsif p_action = 'admin_invite' then
+    if v_email !~ '^[^@\s]+@[^@\s]+\.[^@\s]+$' then return gon.err('bad_email', 400); end if;
+    if length(v_nome) < 2 then return gon.err('bad_name', 400); end if;
+    select * into t from gon.users where email = v_email;
+    if found then
+      if t.email_verified or t.invited_at is null then return gon.err('exists', 409); end if;
+      -- convite ainda não aceito: reenviar
+      if t.invited_at > now() - interval '60 seconds' then return gon.err('too_soon', 429); end if;
+      update gon.users set nome = v_nome, invited_at = now() where id = t.id returning * into t;
+    else
+      insert into gon.users (email, nome, status, invited_at, trial_days, approved_at)
+      values (v_email, v_nome, 'aprovado', now(), 7, now()) returning * into t;
+    end if;
+    v_mail := jsonb_build_array(jsonb_build_object(
+      'to', t.email,
+      'subject', 'Convite: teste o Gon$Eleni por ' || coalesce(t.trial_days, 7) || ' dias',
+      'text', 'Olá ' || t.nome || E',\n\n' || u.nome || ' convidou você para testar o Gon$Eleni, um app de controle financeiro pessoal, por ' ||
+        coalesce(t.trial_days, 7) || E' dias.\n\nPara começar:\n' ||
+        E'1. Abra https://gon-eleni.onrender.com\n' ||
+        E'2. Toque em "Esqueci a senha / primeiro acesso"\n' ||
+        '3. Digite este e-mail (' || t.email || E') e toque em "Enviar código"\n' ||
+        E'4. Digite o código que chegar no seu e-mail e crie a sua senha\n\n' ||
+        'O período de teste começa no seu primeiro acesso. Seus lançamentos ficam só com você.'
+    ));
+    return jsonb_build_object('ok', true, 'mail', v_mail, 'userId', t.id);
+
+  elsif p_action = 'admin_extend' then
+    select * into t from gon.users where id = (b->>'userId')::uuid;
+    if not found then return gon.err('not_found', 404); end if;
+    if t.trial_days is null and t.trial_until is null then return gon.err('no_trial', 400); end if;
+    if t.trial_until is null then
+      update gon.users set trial_days = trial_days + 7 where id = t.id returning * into t;
+    else
+      update gon.users set trial_until = greatest(trial_until, now()) + interval '7 days' where id = t.id returning * into t;
+    end if;
+    return jsonb_build_object('ok', true, 'trialUntil', t.trial_until, 'trialDays', t.trial_days);
 
   elsif p_action = 'admin_delete' then
     select * into t from gon.users where id = (b->>'userId')::uuid;
