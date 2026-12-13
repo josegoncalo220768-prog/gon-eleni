@@ -6,7 +6,7 @@
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL") ?? "";
 const SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
 const GMAIL_USER = Deno.env.get("GMAIL_USER") ?? "josegoncalo220768@gmail.com";
-const ALLOWED_ORIGINS = (Deno.env.get("ALLOWED_ORIGINS") ?? "https://gon-eleni.onrender.com")
+const ALLOWED_ORIGINS = (Deno.env.get("ALLOWED_ORIGINS") ?? "https://gon-eleni.onrender.com,https://gefinanceira.com.br,https://www.gefinanceira.com.br")
   .split(",").map((s) => s.trim()).filter(Boolean);
 const ACTIONS = new Set([
   "send_code", "verify_code", "login", "me", "logout", "set_password",
