@@ -128,11 +128,26 @@
         </div>
         <p class="text-sm font-extrabold tracking-tight text-slate-900">Gon$<span class="text-blue-600">Eleni</span></p>
         <h1 id="auth-title" class="text-lg font-bold text-slate-900 mt-2">Carregando...</h1>
-        <p id="auth-subtitle" class="text-xs text-slate-500 mt-1">Verificando seus dados</p>
+        <p id="auth-subtitle" class="text-xs text-slate-500 mt-1">Verificando seu acesso</p>
       </div>
 
       <form id="auth-form" novalidate class="px-6 pb-6 space-y-3">
         <div id="auth-message" class="hidden p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold"></div>
+
+        <div id="auth-name-group" class="hidden">
+          <label for="auth-name" class="block text-xs font-semibold text-slate-700 mb-1">Nome completo</label>
+          <input type="text" id="auth-name" autocomplete="name" maxlength="80" class="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500" />
+        </div>
+
+        <div id="auth-email-group" class="hidden">
+          <label for="auth-email" class="block text-xs font-semibold text-slate-700 mb-1">E-mail</label>
+          <input type="email" id="auth-email" autocomplete="username" inputmode="email" autocapitalize="off" spellcheck="false" class="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500" />
+        </div>
+
+        <div id="auth-code-group" class="hidden">
+          <label for="auth-code" class="block text-xs font-semibold text-slate-700 mb-1">Código de 6 dígitos</label>
+          <input type="text" id="auth-code" autocomplete="one-time-code" inputmode="numeric" maxlength="6" class="w-full px-3.5 py-2.5 text-lg tracking-[0.4em] text-center font-bold border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500" />
+        </div>
 
         <div id="auth-current-group" class="hidden">
           <label for="auth-current" class="block text-xs font-semibold text-slate-700 mb-1">Senha atual</label>
@@ -149,17 +164,24 @@
           <input type="password" id="auth-confirm" autocomplete="new-password" class="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500" />
         </div>
 
-        <label id="auth-remember-group" class="hidden inline-flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer select-none">
-          <input type="checkbox" id="auth-remember" checked class="rounded border-slate-300 text-blue-600 focus:ring-blue-500" />
-          <span>Manter conectado neste aparelho</span>
-        </label>
+        <div id="auth-remember-group" class="hidden">
+          <label class="inline-flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer select-none">
+            <input type="checkbox" id="auth-remember" checked class="rounded border-slate-300 text-blue-600 focus:ring-blue-500" />
+            <span>Manter conectado neste aparelho</span>
+          </label>
+        </div>
 
         <div id="auth-actions" class="hidden pt-1 space-y-2">
           <button type="submit" id="auth-submit-btn" class="w-full px-4 py-2.5 text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-xl shadow-sm transition cursor-pointer">Entrar</button>
-          <button type="button" id="auth-cancel-btn" class="hidden w-full px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 rounded-xl transition cursor-pointer">Agora não</button>
+          <button type="button" id="auth-cancel-btn" class="hidden w-full px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 rounded-xl transition cursor-pointer">Cancelar</button>
         </div>
 
-        <p id="auth-help" class="hidden text-[11px] text-slate-500 leading-relaxed pt-1"></p>
+        <div id="auth-links" class="hidden pt-1 flex flex-col items-center gap-1.5 text-xs">
+          <button type="button" id="auth-link-1" class="font-semibold text-blue-700 hover:underline cursor-pointer"></button>
+          <button type="button" id="auth-link-2" class="font-semibold text-blue-700 hover:underline cursor-pointer"></button>
+        </div>
+
+        <p id="auth-help" class="hidden text-[11px] text-slate-500 leading-relaxed pt-1 text-center"></p>
       </form>
     </div>
   </div>
@@ -195,7 +217,8 @@
         </button>
 
         <button type="button" id="open-sync-modal-btn" title="Configurações" aria-label="Configurações" class="relative inline-flex items-center justify-center bg-slate-100 hover:bg-white border border-slate-200 text-slate-700 p-2.5 rounded-xl select-none transition cursor-pointer">
-          <span id="sync-status-dot" class="hidden absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-rose-500 ring-2 ring-white"></span>
+          <span id="sync-status-dot" class="hidden absolute -top-0.5 -left-0.5 w-2.5 h-2.5 rounded-full bg-rose-500 ring-2 ring-white"></span>
+          <span id="admin-pending-badge" class="hidden absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-amber-500 text-white text-[10px] font-bold leading-[18px] text-center ring-2 ring-white"></span>
           <svg class="w-4 h-4 text-slate-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.3 4.3c.4-1.7 2.9-1.7 3.4 0a1.7 1.7 0 002.6 1.1c1.5-.9 3.3.8 2.4 2.4a1.7 1.7 0 001 2.5c1.8.4 1.8 2.9 0 3.4a1.7 1.7 0 00-1 2.6c.9 1.5-.9 3.3-2.4 2.4a1.7 1.7 0 00-2.6 1c-.4 1.8-2.9 1.8-3.4 0a1.7 1.7 0 00-2.5-1c-1.6.9-3.3-.9-2.4-2.4a1.7 1.7 0 00-1.1-2.6c-1.7-.4-1.7-2.9 0-3.4a1.7 1.7 0 001.1-2.5c-.9-1.6.8-3.3 2.4-2.4a1.7 1.7 0 002.5-1.1z"/><circle cx="12" cy="12" r="3"/></svg>
         </button>
       </div>
@@ -919,7 +942,7 @@
       <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
         <div>
           <h3 id="sync-modal-title" class="text-base font-bold text-slate-900">Configurações</h3>
-          <p class="text-[11px] text-slate-500">Senha de acesso aos seus dados</p>
+          <p class="text-[11px] text-slate-500">Sua conta e acesso</p>
         </div>
         <button type="button" id="close-sync-modal-btn" class="text-slate-400 hover:text-slate-700 p-1.5 rounded-lg cursor-pointer" aria-label="Fechar">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
@@ -927,126 +950,46 @@
       </div>
 
       <div class="p-6 space-y-5 max-h-[82vh] overflow-y-auto text-xs sm:text-sm">
-        <div id="sync-form-feedback" class="hidden p-3 rounded-xl text-xs font-semibold"></div>
-
-        <!-- Fonte Automática de Dados Atualizados via URL (ex: dados.json no Render/GitHub) -->
-        <div class="hidden p-4 rounded-xl bg-blue-50/70 border border-blue-200/80 space-y-3">
-          <div class="flex items-center justify-between gap-2">
-            <span class="text-xs font-bold text-blue-900">1. Leitura Automática ao Abrir a URL</span>
-            <span id="sync-badge-state" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">Automático</span>
-          </div>
-          <p class="text-xs text-slate-600 leading-relaxed">
-            Ao abrir o site em qualquer aparelho, os lançamentos são buscados automaticamente de <code>./dados.json</code> e do repositório configurado, sem login e sem precisar clicar para atualizar.
-          </p>
-          <div class="flex flex-col sm:flex-row gap-2">
-            <input type="text" id="remote-feed-url" placeholder="./dados.json" class="flex-1 px-3.5 py-2 text-xs sm:text-sm font-mono bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500" />
-            <button type="button" id="save-remote-feed-btn" class="px-4 py-2 text-xs font-semibold bg-blue-600 hover:bg-blue-700 text-white rounded-xl transition cursor-pointer shrink-0">
-              Salvar URL
-            </button>
-          </div>
-          <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
-            <span id="sync-last-update-label" class="text-[11px] text-slate-500">Atualização automática ativa</span>
-            <button type="button" id="refresh-remote-feed-btn" class="px-3 py-1.5 text-xs font-semibold bg-white hover:bg-slate-100 text-blue-700 border border-blue-200 rounded-lg transition cursor-pointer">
-              Atualizar Agora
-            </button>
-          </div>
-        </div>
-
-        <!-- Envio Automático para o GitHub (Gatilho de Deploy no Render) -->
-        <div class="hidden p-4 rounded-xl bg-indigo-50/70 border border-indigo-200/80 space-y-3">
-          <div class="flex items-center justify-between gap-2">
-            <span class="text-xs font-bold text-indigo-950">2. Envio Automático Após Novos Lançamentos (Servidor &rarr; GitHub &rarr; Render)</span>
-            <span id="github-auto-badge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-800">Auto Ativo</span>
-          </div>
-          <p class="text-xs text-slate-600 leading-relaxed">
-            Sempre que você criar, editar ou excluir um lançamento, o <code>dados.json</code> protegido pela senha é enviado automaticamente ao GitHub pelo servidor do Gon$Eleni. <strong>Nenhum aparelho precisa de token.</strong>
-          </p>
-
-          <details class="rounded-xl bg-white/70 border border-indigo-100 px-3 py-2">
-          <summary class="text-[11px] font-semibold text-slate-600 cursor-pointer select-none">Avançado: enviar direto com token próprio (opcional)</summary>
-          <div class="pt-3 space-y-3">
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-            <div>
-              <label for="gh-owner" class="block text-[11px] font-semibold text-slate-700 mb-1">Usuário / Dono</label>
-              <input type="text" id="gh-owner" placeholder="josegoncalo220768-prog" class="w-full px-3 py-2 text-xs font-mono bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500" />
-            </div>
-            <div>
-              <label for="gh-repo" class="block text-[11px] font-semibold text-slate-700 mb-1">Repositório</label>
-              <input type="text" id="gh-repo" placeholder="gon-eleni" class="w-full px-3 py-2 text-xs font-mono bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500" />
-            </div>
-            <div>
-              <label for="gh-branch" class="block text-[11px] font-semibold text-slate-700 mb-1">Branch</label>
-              <input type="text" id="gh-branch" placeholder="main" class="w-full px-3 py-2 text-xs font-mono bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500" />
-            </div>
-            <div>
-              <label for="gh-data-path" class="block text-[11px] font-semibold text-slate-700 mb-1">Caminho do JSON no Repo</label>
-              <input type="text" id="gh-data-path" placeholder="dados.json" class="w-full px-3 py-2 text-xs font-mono bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500" />
-            </div>
-          </div>
-
-          <div>
-            <label for="gh-token" class="block text-[11px] font-semibold text-slate-700 mb-1">GitHub Personal Access Token (Contents: Read &amp; Write)</label>
-            <input type="password" id="gh-token" placeholder="Deixe em branco para usar o servidor" class="w-full px-3 py-2 text-xs font-mono bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500" />
-          </div>
-          </div>
-          </details>
-
-
-          <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
-            <span id="gh-push-status-text" class="text-[11px] text-slate-500">Envio automático ativado</span>
-            <div class="flex items-center gap-2">
-              <button type="button" id="save-gh-config-btn" class="px-3.5 py-1.5 text-xs font-semibold bg-slate-800 hover:bg-slate-900 text-white rounded-lg transition cursor-pointer">
-                Salvar Config
-              </button>
-              <button type="button" id="push-gh-now-btn" class="px-3.5 py-1.5 text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg transition cursor-pointer">
-                Enviar Agora
-              </button>
-            </div>
-          </div>
-        </div>
-
-        <!-- Como Instalar no Celular / PC após publicar no Render -->
-        <div class="hidden p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
-          <div class="flex items-center justify-between gap-2">
-            <span class="text-xs font-bold text-slate-800">3. Instalar como Aplicativo (Render + Celular)</span>
-            <button type="button" id="modal-install-pwa-btn" class="hidden px-3 py-1 text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg cursor-pointer">
-              Instalar Agora
-            </button>
-          </div>
-          <p class="text-xs text-slate-600 leading-relaxed">
-            Abra a URL do seu site no <strong>Render</strong> no celular e adicione à tela inicial para abrir direto como aplicativo:
-          </p>
-          <ul class="text-xs text-slate-600 list-disc pl-4 space-y-1">
-            <li><strong>Android (Chrome):</strong> toque no menu <strong>⋮</strong> e escolha <strong>"Instalar aplicativo"</strong> ou <strong>"Adicionar à tela inicial"</strong>.</li>
-            <li><strong>iPhone (Safari):</strong> toque em <strong>Compartilhar</strong> e depois em <strong>"Adicionar à Tela de Início"</strong>.</li>
-          </ul>
-        </div>
-
-        <!-- Senha de Acesso -->
+        <!-- Minha conta -->
         <div class="p-4 rounded-xl bg-amber-50/70 border border-amber-200/80 space-y-2.5">
           <div class="flex items-center justify-between gap-2">
-            <span class="text-xs font-bold text-amber-950">Senha de Acesso &amp; Criptografia</span>
-            <span id="sec-badge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-200 text-slate-700">Sem senha</span>
+            <span class="text-xs font-bold text-amber-950">Minha conta</span>
+            <span id="acc-badge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">Usuário</span>
           </div>
-          <p id="sec-status-text" class="text-xs text-slate-600 leading-relaxed"></p>
+          <div class="min-w-0">
+            <p id="acc-name" class="text-sm font-bold text-slate-900 truncate"></p>
+            <p id="acc-email" class="text-xs text-slate-600 truncate"></p>
+          </div>
           <div class="flex flex-wrap gap-2">
-            <button type="button" id="sec-create-btn" class="px-3.5 py-2 text-xs font-semibold bg-amber-600 hover:bg-amber-700 text-white rounded-xl transition cursor-pointer">Criar senha</button>
-            <button type="button" id="sec-change-btn" class="hidden px-3.5 py-2 text-xs font-semibold bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 rounded-xl transition cursor-pointer">Alterar senha</button>
-            <button type="button" id="sec-lock-btn" class="hidden px-3.5 py-2 text-xs font-semibold bg-slate-900 hover:bg-slate-800 text-white rounded-xl transition cursor-pointer">Bloquear agora</button>
+            <button type="button" id="sec-change-btn" class="px-3.5 py-2 text-xs font-semibold bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 rounded-xl transition cursor-pointer">Alterar senha</button>
+            <button type="button" id="acc-logout-btn" class="px-3.5 py-2 text-xs font-semibold bg-slate-900 hover:bg-slate-800 text-white rounded-xl transition cursor-pointer">Sair</button>
           </div>
         </div>
 
-        <!-- Backup / Transferência Manual via JSON -->
-        <div class="hidden p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5">
-          <span class="block text-xs font-bold text-slate-800">4. Exportar ou Importar Dados (Arquivo JSON)</span>
-          <div class="flex flex-wrap gap-2">
-            <button type="button" id="export-json-backup-btn" class="px-3.5 py-2 text-xs font-semibold bg-slate-900 hover:bg-slate-800 text-white rounded-xl transition cursor-pointer">
-              Baixar Dados (.json)
-            </button>
-            <button type="button" id="trigger-import-json-btn" class="px-3.5 py-2 text-xs font-semibold bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 rounded-xl transition cursor-pointer">
-              Importar Dados (.json)
-            </button>
-            <input type="file" id="import-json-file-input" accept=".json,application/json" class="hidden" />
+        <!-- Administração de usuários (só administrador) -->
+        <div id="admin-section" class="hidden p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-bold text-slate-800">Usuários</span>
+            <button type="button" id="admin-refresh-btn" class="text-[11px] font-semibold text-blue-700 hover:underline cursor-pointer">Atualizar</button>
+          </div>
+          <p class="text-[11px] text-slate-500 leading-relaxed">Novos usuários confirmam o e-mail e aguardam a sua aprovação. Cada usuário vê somente os próprios lançamentos.</p>
+          <div id="admin-users-list" class="space-y-2"></div>
+        </div>
+
+        <!-- Importar dados dos apps antigos -->
+        <div class="p-4 rounded-xl bg-blue-50/70 border border-blue-200/80 space-y-2.5">
+          <span class="block text-xs font-bold text-blue-950">Importar dados de um app anterior</span>
+          <p class="text-[11px] text-slate-600 leading-relaxed">Traz os lançamentos do Gon$Eleni ou do Casa$Finanças antigos para a sua conta. Use a senha que você usava naquele app. Os dados atuais da sua conta serão substituídos.</p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <select id="imp-source" class="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500">
+              <option value="gon-eleni">Gon$Eleni (antigo)</option>
+              <option value="casa-financas">Casa$Finanças</option>
+            </select>
+            <input type="password" id="imp-password" placeholder="Senha do app antigo" autocomplete="off" class="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500" />
+          </div>
+          <div class="flex items-center justify-between gap-2">
+            <span id="imp-status" class="text-[11px] text-slate-500"></span>
+            <button type="button" id="imp-btn" class="px-3.5 py-2 text-xs font-semibold bg-blue-600 hover:bg-blue-700 text-white rounded-xl transition cursor-pointer shrink-0">Importar</button>
           </div>
         </div>
       </div>
@@ -1252,57 +1195,16 @@
 
   <!-- ==================== LÓGICA DA APLICAÇÃO (100% AUTOCONTIDA) ==================== -->
   <script type="module">
-    // Firebase é carregado sob demanda (só se window.__firebase_config existir),
-    // para que o app funcione mesmo sem acesso ao gstatic.com.
-    let initializeApp, getAuth, signInAnonymously, signInWithCustomToken, getFirestore, doc, setDoc, onSnapshot;
-    async function loadFirebaseModules() {
-      const base = 'https://www.gstatic.com/firebasejs/11.6.1/';
-      const [appMod, authMod, fsMod] = await Promise.all([
-        import(base + 'firebase-app.js'),
-        import(base + 'firebase-auth.js'),
-        import(base + 'firebase-firestore.js')
-      ]);
-      ({ initializeApp } = appMod);
-      ({ getAuth, signInAnonymously, signInWithCustomToken } = authMod);
-      ({ getFirestore, doc, setDoc, onSnapshot } = fsMod);
-    }
-
     (function () {
       'use strict';
 
       // 1. WRAPPER SEGURO DE ARMAZENAMENTO (FALLBACK EM MEMÓRIA PARA IFRAMES RESTRITOS)
-      const STORAGE_KEY = 'goneleni_data_v2';
-      const SYNC_CONFIG_KEY = 'goneleni_sync_config_v1';
-      const GH_CONFIG_KEY = 'goneleni_github_autopush_v1';
-      const DEFAULT_SYNC_SPACE = 'gon-eleni-josegoncalo220768-prog';
-      const OLD_REPO_NAME = 'finflow';
-      // Servidor que guarda o token do GitHub e grava o dados.json (Supabase Edge Function)
-      const SAVE_ENDPOINT = 'https://vosfrczpuzvxpincyyvz.supabase.co/functions/v1/gon-eleni-save';
-      const SAVE_APIKEY = '';
-      const REPO_NAME = 'gon-eleni';
       const memoryStorage = {};
       let usingMemoryFallback = false;
       let deferredInstallPrompt = null;
-      let firestoreDb = null;
-      let firestoreAuth = null;
-      let currentUser = null;
-      let unsubscribeRemote = null;
       let isApplyingRemoteSnapshot = false;
-      let remoteFeedUrl = './dados.json';
-      let autoPushTimer = null;
-      let isPushingToGitHub = false;
       let lastKnownRemoteUpdatedAt = 0;
       let syncChannel = null;
-
-      const ghConfig = {
-        enabled: true,
-        includeHtml: true,
-        owner: 'josegoncalo220768-prog',
-        repo: REPO_NAME,
-        branch: 'main',
-        dataPath: 'dados.json',
-        token: ''
-      };
 
       const CATEGORIES = {
         expense: [
@@ -1332,7 +1234,6 @@
         currentYear: now.getFullYear(),
         currentMonth: now.getMonth(),
         activeTab: 'dashboard',
-        syncCode: DEFAULT_SYNC_SPACE,
         lastUpdatedAt: 0,
         transactions: [],
         goals: [],
@@ -1520,45 +1421,45 @@
         });
       }
 
-      // ==================== SEGURANÇA: SENHA + CRIPTOGRAFIA (AES-GCM 256 / PBKDF2) ====================
-      // Com senha ativa, dados.json e o armazenamento local guardam apenas o conteúdo criptografado.
-      const AUTH_KEY = 'goneleni_auth_v1';          // chave lembrada (local ou sessão)
-      const LOCK_FLAG_KEY = 'goneleni_lock_enabled'; // este aparelho já viu dados protegidos
-      const SKIP_SETUP_KEY = 'goneleni_skip_pwd_setup';
-      const ENVELOPE_FORMAT = 'goneleni-enc';
-      const LEGACY_ENVELOPE_FORMATS = ['finflow-enc'];
+      // ==================== CONTAS DE USUÁRIO (cada um com seus próprios dados) ====================
+      // Login por e-mail e senha no servidor do Gon$Eleni. Novos usuários confirmam o e-mail com um
+      // código, aguardam a aprovação do administrador e então criam a senha.
+      const API_ENDPOINT = 'https://vosfrczpuzvxpincyyvz.supabase.co/functions/v1/gon-eleni-api';
+      const SESSION_KEY = 'goneleni_session_v2';
+      const PBKDF2_ITER = 250000;
+      const LEGACY_FORMATS = ['goneleni-enc', 'finflow-enc', 'casafin-enc'];
+      const LEGACY_SOURCES = {
+        'gon-eleni': 'https://raw.githubusercontent.com/josegoncalo220768-prog/gon-eleni/main/dados.json',
+        'casa-financas': 'https://raw.githubusercontent.com/josegoncalo220768-prog/casa-financas/main/dados.json'
+      };
 
-      // Migra dados salvos com os nomes antigos (finflow_*) para os novos (goneleni_*)
-      (function migrateLegacyStorageKeys() {
-        const pairs = [
-          ['finflow_clean_v2', STORAGE_KEY],
-          ['finflow_sync_config_v1', SYNC_CONFIG_KEY],
-          ['finflow_github_autopush_v1', GH_CONFIG_KEY],
-          ['finflow_auth_v1', AUTH_KEY],
-          ['finflow_lock_enabled', LOCK_FLAG_KEY],
-          ['finflow_skip_pwd_setup', SKIP_SETUP_KEY]
-        ];
-        [function () { return window.localStorage; }, function () { return window.sessionStorage; }].forEach(function (getStore) {
-          try {
-            const store = getStore();
-            if (!store) return;
-            pairs.forEach(function (pair) {
-              const oldVal = store.getItem(pair[0]);
-              if (oldVal !== null && store.getItem(pair[1]) === null) store.setItem(pair[1], oldVal);
-              if (oldVal !== null) store.removeItem(pair[0]);
-            });
-          } catch (e) {}
+      // Limpa o que as versões anteriores (senha única + arquivo criptografado) guardavam no aparelho
+      (function cleanupLegacyStorage() {
+        ['finflow_clean_v2', 'finflow_sync_config_v1', 'finflow_github_autopush_v1', 'finflow_auth_v1', 'finflow_lock_enabled', 'finflow_skip_pwd_setup',
+          'goneleni_data_v2', 'goneleni_sync_config_v1', 'goneleni_github_autopush_v1', 'goneleni_auth_v1', 'goneleni_lock_enabled',
+          'goneleni_skip_pwd_setup', 'goneleni_remote_base_v1', 'goneleni_dirty_v1'].forEach(function (k) {
+          try { window.localStorage.removeItem(k); } catch (e) {}
+          try { window.sessionStorage.removeItem(k); } catch (e) {}
         });
       })();
-      const PBKDF2_ITER = 250000;
-      let cryptoKey = null;
-      let cryptoSalt = null;
-      let cryptoIter = PBKDF2_ITER;
-      let isUnlocked = false;
-      let lockEnabled = false;
-      let pendingEnvelope = null;
-      let persistChain = Promise.resolve();
 
+      let session = null;          // { token, user, remember }
+      let isUnlocked = false;      // usuário aprovado, dentro do app
+      let remoteVersion = 0;       // versão dos dados no servidor sobre a qual este aparelho trabalha
+      let remoteBasePayload = null;
+      let localDirty = false;      // alterações deste aparelho ainda não enviadas
+      let pushTimer = null;
+      let isPushing = false;
+      let pushAgain = false;
+      let mergeAttempts = 0;
+      let remoteGen = 0;           // muda a cada envio/recebimento; descarta leituras que ficaram velhas
+      let authMode = 'loading';
+      let authFlow = { email: '', nome: '', purpose: 'login' };
+      let pendingPollTimer = null;
+      let lastCodeSentAt = 0;
+      let adminUsers = [];
+
+      // ---------- Utilidades ----------
       function bytesToB64(bytes) {
         let bin = '';
         const arr = new Uint8Array(bytes);
@@ -1572,69 +1473,147 @@
         return out;
       }
       function isEnvelope(obj) {
-        return !!(obj && typeof obj === 'object' && (obj.format === ENVELOPE_FORMAT || LEGACY_ENVELOPE_FORMATS.indexOf(obj.format) !== -1) && obj.data && obj.iv && obj.kdf);
+        return !!(obj && typeof obj === 'object' && LEGACY_FORMATS.indexOf(obj.format) !== -1 && obj.data && obj.iv && obj.kdf);
       }
       async function deriveKey(password, saltBytes, iterations) {
         const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(password), 'PBKDF2', false, ['deriveKey']);
         return crypto.subtle.deriveKey(
           { name: 'PBKDF2', salt: saltBytes, iterations: iterations, hash: 'SHA-256' },
-          base,
-          { name: 'AES-GCM', length: 256 },
-          true,
-          ['encrypt', 'decrypt']
+          base, { name: 'AES-GCM', length: 256 }, false, ['decrypt']
         );
       }
-      // Prova de escrita: derivada da chave da senha. O servidor só guarda/compara o hash dela (wv).
-      async function writeProofFor(key) {
-        const raw = new Uint8Array(await crypto.subtle.exportKey('raw', key));
-        const prefix = new TextEncoder().encode('gon-eleni-write:');
-        const buf = new Uint8Array(prefix.length + raw.length);
-        buf.set(prefix, 0);
-        buf.set(raw, prefix.length);
-        return sha256Hex(buf);
+      async function decryptEnvelope(env, key) {
+        const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64ToBytes(env.iv) }, key, b64ToBytes(env.data));
+        const payload = JSON.parse(new TextDecoder().decode(plain));
+        if (!payload.updatedAt) payload.updatedAt = env.updatedAt;
+        return payload;
       }
-      async function sha256Hex(data) {
-        const bytes = typeof data === 'string' ? new TextEncoder().encode(data) : data;
-        const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes));
-        return Array.from(digest).map(function (b) { return b.toString(16).padStart(2, '0'); }).join('');
-      }
-      let pendingWriteAuth = null; // prova da senha anterior, usada no 1º envio após alterar a senha
+      function clone(v) { return v == null ? v : JSON.parse(JSON.stringify(v)); }
 
-      // ---- Controle de versão entre aparelhos ----
-      // lastRemoteIv: versão do servidor sobre a qual este aparelho está trabalhando.
-      // localDirty: há alterações deste aparelho ainda não enviadas.
-      const REMOTE_BASE_KEY = 'goneleni_remote_base_v1';
-      const DIRTY_KEY = 'goneleni_dirty_v1';
-      let lastRemoteIv = null;
-      let remoteBasePayload = null;
-      let localDirty = safeStorage.getItem(DIRTY_KEY) === '1';
-      let mergeAttempts = 0;
-      let remoteGen = 0; // muda a cada envio/recebimento; descarta leituras que ficaram velhas no caminho
-
-      function setDirty(value) {
-        localDirty = !!value;
-        safeStorage.setItem(DIRTY_KEY, localDirty ? '1' : '0');
+      // ---------- Comunicação com o servidor ----------
+      const API_MESSAGES = {
+        bad_email: 'Digite um e-mail válido.',
+        bad_name: 'Digite o seu nome completo.',
+        too_soon: 'Aguarde 1 minuto para pedir outro código.',
+        too_many: 'Muitos códigos pedidos. Tente de novo daqui a uma hora.',
+        not_found: 'E-mail não cadastrado. Toque em "Solicitar acesso".',
+        blocked: 'Seu acesso está bloqueado. Fale com o administrador.',
+        code_expired: 'Código vencido ou já usado. Peça um novo código.',
+        too_many_attempts: 'Muitas tentativas. Peça um novo código.',
+        bad_code: 'Código incorreto. Confira o e-mail e tente de novo.',
+        bad_credentials: 'E-mail ou senha incorretos.',
+        locked: 'Muitas tentativas erradas. Aguarde 15 minutos ou entre com código por e-mail.',
+        pending: 'Seu acesso ainda aguarda a aprovação do administrador.',
+        no_password: 'Você ainda não criou a sua senha. Toque em "Entrar com código por e-mail".',
+        weak_password: 'A senha precisa ter pelo menos 6 caracteres.',
+        bad_current: 'A senha atual está incorreta.',
+        mail_failed: 'Não foi possível enviar o e-mail agora. Tente novamente em instantes.',
+        session: 'Sua sessão terminou. Entre novamente.',
+        forbidden: 'Somente o administrador pode fazer isso.',
+        self: 'Você não pode alterar a sua própria conta por aqui.',
+        server: 'O servidor não respondeu. Tente novamente.',
+        network: 'Sem conexão com o servidor. Verifique a internet.'
+      };
+      function apiMessage(r) {
+        return API_MESSAGES[r && r.error] || ('Erro: ' + ((r && r.error) || 'desconhecido'));
       }
-      function setRemoteBase(env, payload) {
-        remoteGen++;
-        lastRemoteIv = env && env.iv ? String(env.iv) : null;
-        remoteBasePayload = payload ? JSON.parse(JSON.stringify(payload)) : null;
-        try { if (env) safeStorage.setItem(REMOTE_BASE_KEY, JSON.stringify(env)); } catch (e) {}
-      }
-      async function loadRemoteBase() {
-        if (!cryptoKey) return;
+      async function api(action, data, opts) {
+        opts = opts || {};
+        let resp;
         try {
-          const env = JSON.parse(safeStorage.getItem(REMOTE_BASE_KEY) || 'null');
-          if (!isEnvelope(env)) return;
-          const payload = await decryptEnvelope(env, cryptoKey);
-          lastRemoteIv = String(env.iv);
-          remoteBasePayload = payload;
-        } catch (e) {}
+          resp = await fetch(API_ENDPOINT, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ action: action, data: data || {}, token: session && !opts.noToken ? session.token : undefined })
+          });
+        } catch (e) {
+          return { ok: false, error: 'network' };
+        }
+        let r = {};
+        try { r = await resp.json(); } catch (e) { r = { ok: false, error: 'server' }; }
+        if (!r || typeof r !== 'object') r = { ok: false, error: 'server' };
+        r.httpStatus = resp.status;
+        // Sessão encerrada ou conta bloqueada enquanto o app está aberto
+        if (!opts.noToken && session && (r.error === 'session' || r.error === 'blocked')) {
+          forceSignOut(apiMessage(r));
+        }
+        return r;
       }
 
-      // Compara o conteúdo (ignorando a data de gravação) com a última versão recebida do servidor.
-      // Se houver diferença que não foi enviada, marca para envio. Recupera aparelhos que
-      // ficaram com alterações presas (versões anteriores do app).
+      // ---------- Sessão guardada no aparelho ----------
+      function sessionStore(remember) {
+        try { return remember ? window.localStorage : window.sessionStorage; } catch (e) { return null; }
+      }
+      function saveSession() {
+        clearStoredSession();
+        if (!session) return;
+        const st = sessionStore(session.remember);
+        try { if (st) st.setItem(SESSION_KEY, JSON.stringify(session)); } catch (e) {}
+      }
+      function readStoredSession() {
+        let raw = null;
+        try { raw = window.sessionStorage.getItem(SESSION_KEY); } catch (e) {}
+        if (!raw) { try { raw = window.localStorage.getItem(SESSION_KEY); } catch (e) {} }
+        try { const s = raw ? JSON.parse(raw) : null; return s && s.token && s.user ? s : null; } catch (e) { return null; }
+      }
+      function clearStoredSession() {
+        try { window.sessionStorage.removeItem(SESSION_KEY); } catch (e) {}
+        try { window.localStorage.removeItem(SESSION_KEY); } catch (e) {}
+      }
+
+      // ---------- Cópia local dos dados do usuário (para não perder alterações sem conexão) ----------
+      function cacheKey() { return session && session.user ? 'goneleni_u_' + session.user.id + '_cache' : null; }
+      function persistLocal() {
+        const key = cacheKey();
+        if (!key || !isUnlocked) return Promise.resolve();
+        try {
+          const st = sessionStore(session.remember);
+          if (st) st.setItem(key, JSON.stringify({
+            payload: buildSerializablePayload(state.lastUpdatedAt || Date.now()),
+            base: remoteBasePayload, version: remoteVersion, dirty: localDirty
+          }));
+        } catch (e) {
+          showToast('Não foi possível salvar os dados neste aparelho.', true);
+        }
+        return Promise.resolve();
+      }
+      function loadLocalCache() {
+        const key = cacheKey();
+        if (!key) return null;
+        try {
+          const st = sessionStore(session.remember);
+          const c = st ? JSON.parse(st.getItem(key) || 'null') : null;
+          return c && c.payload ? c : null;
+        } catch (e) { return null; }
+      }
+      function clearLocalCache() {
+        const key = cacheKey();
+        if (!key) return;
+        try { window.localStorage.removeItem(key); } catch (e) {}
+        try { window.sessionStorage.removeItem(key); } catch (e) {}
+      }
+
+      // ---------- Salvar e sincronizar ----------
+      function saveState() {
+        if (!isUnlocked) return;
+        reconcileInvestmentLinks();
+        state.lastUpdatedAt = Date.now();
+        localDirty = true;
+        persistLocal();
+        if (syncChannel) {
+          try { syncChannel.postMessage({ type: 'state_updated', userId: session.user.id }); } catch (e) {}
+        }
+        schedulePush();
+      }
+
+      function schedulePush(delay) {
+        if (!isUnlocked) return;
+        if (pushTimer) clearTimeout(pushTimer);
+        pushTimer = setTimeout(pushNow, delay == null ? 600 : delay);
+      }
+
+      // Junta alterações: parte da versão do servidor e aplica o que este aparelho
+      // mudou em relação à versão em que se baseou (inclusões, edições e exclusões).
       function stableStringify(v) {
         if (Array.isArray(v)) return '[' + v.map(stableStringify).join(',') + ']';
         if (v && typeof v === 'object') {
@@ -1647,11 +1626,6 @@
         return stableStringify({
           transactions: p.transactions || [],
           goals: p.goals || [],
-          emergencyReserve: {
-            monthlyCost: Number(p.emergencyReserve && p.emergencyReserve.monthlyCost) || 0,
-            months: parseInt(p.emergencyReserve && p.emergencyReserve.months, 10) || 6,
-            currentSaved: Number(p.emergencyReserve && p.emergencyReserve.currentSaved) || 0
-          },
           customCategories: p.customCategories || { expense: [], income: [] },
           categoryOverrides: {
             expense: (p.categoryOverrides && p.categoryOverrides.expense) || {},
@@ -1662,17 +1636,6 @@
           people: normalizePeople(p.people)
         });
       }
-      function detectUnsentChanges() {
-        if (!isUnlocked || localDirty || !remoteBasePayload || !SAVE_ENDPOINT) return false;
-        const local = buildSerializablePayload(state.lastUpdatedAt || Date.now());
-        if (contentSignature(local) === contentSignature(remoteBasePayload)) return false;
-        setDirty(true);
-        scheduleGitHubAutoPush();
-        return true;
-      }
-
-      // Junta alterações: parte da versão do servidor e aplica o que este aparelho
-      // mudou em relação à versão em que se baseou (inclusões, edições e exclusões).
       function mergeById(baseArr, localArr, remoteArr) {
         const index = function (arr) {
           const m = new Map();
@@ -1698,7 +1661,7 @@
         return out;
       }
       function mergePayloads(base, local, remote) {
-        base = base || {};
+        base = base || {}; remote = remote || {};
         const co = function (p, k) { return (p && p.categoryOverrides && p.categoryOverrides[k]) || {}; };
         const inv = function (p) { return normalizeInvestments(p && p.investments); };
         const cc = function (p, k) { return (p && p.customCategories && p.customCategories[k]) || []; };
@@ -1707,7 +1670,7 @@
           transactions: mergeById(base.transactions, local.transactions, remote.transactions),
           goals: mergeById(base.goals, local.goals, remote.goals),
           emergencyReserve: JSON.stringify(local.emergencyReserve) !== JSON.stringify(base.emergencyReserve)
-            ? local.emergencyReserve : remote.emergencyReserve,
+            ? local.emergencyReserve : (remote.emergencyReserve || local.emergencyReserve),
           customCategories: {
             expense: mergeById(cc(base, 'expense'), cc(local, 'expense'), cc(remote, 'expense')),
             income: mergeById(cc(base, 'income'), cc(local, 'income'), cc(remote, 'income'))
@@ -1725,155 +1688,84 @@
         };
       }
 
-      async function encryptPayload(payload) {
-        const iv = crypto.getRandomValues(new Uint8Array(12));
-        const plain = new TextEncoder().encode(JSON.stringify(payload));
-        const cipher = await crypto.subtle.encrypt({ name: 'AES-GCM', iv: iv }, cryptoKey, plain);
-        return {
-          format: ENVELOPE_FORMAT,
-          v: 1,
-          updatedAt: payload.updatedAt,
-          kdf: { name: 'PBKDF2', hash: 'SHA-256', iter: cryptoIter, salt: bytesToB64(cryptoSalt) },
-          iv: bytesToB64(iv),
-          data: bytesToB64(cipher),
-          wv: await sha256Hex(await writeProofFor(cryptoKey))
-        };
-      }
-      async function decryptEnvelope(env, key) {
-        const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64ToBytes(env.iv) }, key, b64ToBytes(env.data));
-        const payload = JSON.parse(new TextDecoder().decode(plain));
-        if (!payload.updatedAt) payload.updatedAt = env.updatedAt;
-        return payload;
-      }
-      function sameSalt(env) {
-        return cryptoSalt && env && env.kdf && env.kdf.salt === bytesToB64(cryptoSalt);
-      }
-      function markLockEnabled() {
-        lockEnabled = true;
-        safeStorage.setItem(LOCK_FLAG_KEY, '1');
-      }
-      function readRememberedAuth() {
-        let raw = null;
-        try { raw = window.sessionStorage.getItem(AUTH_KEY); } catch (e) {}
-        if (!raw) raw = safeStorage.getItem(AUTH_KEY);
-        try { return raw ? JSON.parse(raw) : null; } catch (e) { return null; }
-      }
-      async function rememberAuth(persistent) {
-        const rawKey = await crypto.subtle.exportKey('raw', cryptoKey);
-        const record = JSON.stringify({ k: bytesToB64(rawKey), salt: bytesToB64(cryptoSalt), iter: cryptoIter });
-        forgetRememberedAuth();
-        if (persistent) {
-          safeStorage.setItem(AUTH_KEY, record);
-        } else {
-          try { window.sessionStorage.setItem(AUTH_KEY, record); } catch (e) {}
-        }
-      }
-      function forgetRememberedAuth() {
-        try { window.sessionStorage.removeItem(AUTH_KEY); } catch (e) {}
-        try { if (window.localStorage) window.localStorage.removeItem(AUTH_KEY); } catch (e) {}
-        delete memoryStorage[AUTH_KEY];
-      }
-      async function restoreRememberedKey() {
-        const rec = readRememberedAuth();
-        if (!rec || !rec.k || !rec.salt) return false;
+      async function pushNow() {
+        pushTimer = null;
+        if (!isUnlocked || !localDirty) return true;
+        if (isPushing) { pushAgain = true; return false; }
+        isPushing = true;
+        const userId = session.user.id;
+        let ok = false;
         try {
-          cryptoKey = await crypto.subtle.importKey('raw', b64ToBytes(rec.k), { name: 'AES-GCM' }, true, ['encrypt', 'decrypt']);
-          cryptoSalt = b64ToBytes(rec.salt);
-          cryptoIter = Number(rec.iter) || PBKDF2_ITER;
-          return true;
-        } catch (e) {
-          forgetRememberedAuth();
+          const payload = buildSerializablePayload(state.lastUpdatedAt || Date.now());
+          const r = await api('data_put', { payload: payload, baseVersion: remoteVersion });
+          if (!session || session.user.id !== userId || !isUnlocked) return false;
+          if (r.ok) {
+            remoteGen++;
+            mergeAttempts = 0;
+            remoteVersion = r.version;
+            remoteBasePayload = clone(payload);
+            if (state.lastUpdatedAt === payload.updatedAt) localDirty = false;
+            persistLocal();
+            setPushStatus('ok');
+            ok = true;
+          } else if (r.error === 'stale') {
+            // Outro aparelho gravou antes: junta as duas versões e envia de novo
+            remoteGen++;
+            mergeAttempts++;
+            const merged = mergePayloads(remoteBasePayload, payload, r.payload || {});
+            remoteVersion = r.version;
+            remoteBasePayload = clone(r.payload);
+            applySerializablePayload(merged);
+            state.lastUpdatedAt = Date.now();
+            localDirty = true;
+            persistLocal();
+            renderAll();
+            if (mergeAttempts <= 3) pushAgain = true;
+            else { mergeAttempts = 0; setPushStatus('error'); }
+          } else {
+            setPushStatus('error');
+          }
+        } finally {
+          isPushing = false;
+          if (pushAgain) { pushAgain = false; schedulePush(50); }
+        }
+        return ok;
+      }
+
+      // Busca a versão do servidor; aplica se for nova e não houver alterações locais pendentes
+      async function pullRemote(isManual) {
+        if (!isUnlocked || isPushing) return false;
+        const gen = remoteGen;
+        const userId = session.user.id;
+        const r = await api('data_get');
+        if (!session || session.user.id !== userId || !isUnlocked) return false;
+        if (!r.ok) {
+          if (r.error === 'network' || r.error === 'server') updateSyncStatusUI('error');
+          if (isManual) showToast(apiMessage(r), true);
           return false;
         }
-      }
-
-      // Objeto que vai para o armazenamento local e para o GitHub (criptografado se houver senha)
-      async function buildStoredObject() {
-        const payload = buildSerializablePayload(state.lastUpdatedAt || Date.now());
-        if (cryptoKey && cryptoSalt) return encryptPayload(payload);
-        return payload;
-      }
-
-      function persistLocal() {
-        persistChain = persistChain.then(async function () {
-          if (lockEnabled && !isUnlocked) return; // nunca grava dados abertos por cima de dados protegidos
-          const stored = await buildStoredObject();
-          safeStorage.setItem(STORAGE_KEY, JSON.stringify(stored));
-          return stored;
-        }).catch(function () {
-          showToast('Não foi possível salvar os dados localmente.', true);
-        });
-        return persistChain;
-      }
-
-      // Salva o estado local e dispara sincronização automática quando aplicável
-      function saveState() {
-        if (lockEnabled && !isUnlocked) return;
-        reconcileInvestmentLinks();
-        const ts = Date.now();
-        state.lastUpdatedAt = ts;
-        lastKnownRemoteUpdatedAt = Math.max(lastKnownRemoteUpdatedAt, ts);
-        setDirty(true);
-        persistLocal().then(function (stored) {
-          if (!stored) return;
-          if (syncChannel) {
-            try { syncChannel.postMessage({ type: 'state_updated', payload: stored }); } catch (e) {}
+        updateSyncStatusUI('synced');
+        if (gen !== remoteGen || isPushing) return false; // um envio aconteceu no meio; a leitura ficou velha
+        if (r.version === remoteVersion) {
+          if (localDirty) schedulePush();
+          else if (remoteBasePayload && contentSignature(buildSerializablePayload()) !== contentSignature(remoteBasePayload)) {
+            localDirty = true; schedulePush();
           }
-          if (state.syncCode) pushStateToRemote(stored);
-          if (ghConfig.enabled) scheduleGitHubAutoPush();
-        });
-      }
-
-      // Recebe dados de qualquer origem (dados.json, outra aba, Firebase) e aplica se forem mais novos
-      async function ingestIncoming(obj, authoritative) {
-        if (!obj || typeof obj !== 'object') return false;
-        if (isEnvelope(obj)) {
-          markLockEnabled();
-          const ts = Number(obj.updatedAt) || 0;
-          if (!pendingEnvelope || ts >= (Number(pendingEnvelope.updatedAt) || 0)) pendingEnvelope = obj;
-          if (!cryptoKey) {
-            if (authBooted) showAuthScreen('login');
-            return false;
-          }
-          // Senha alterada em outro aparelho (salt diferente) sempre é tratada
-          if (isUnlocked && sameSalt(obj)) {
-            if (authoritative) {
-              if (String(obj.iv) === lastRemoteIv) { detectUnsentChanges(); return false; } // já está nesta versão
-              if (localDirty) return false; // envio pendente vai juntar as alterações
-            } else if (ts <= lastKnownRemoteUpdatedAt) {
-              return false;
-            }
-          }
-          try {
-            const payload = await decryptEnvelope(obj, cryptoKey);
-            if (!sameSalt(obj)) {
-              cryptoSalt = b64ToBytes(obj.kdf.salt);
-              cryptoIter = Number(obj.kdf.iter) || PBKDF2_ITER;
-            }
-            isUnlocked = true;
-            if (authoritative) setRemoteBase(obj, payload);
-            applySerializablePayload(payload);
-            renderAll();
-            return true;
-          } catch (e) {
-            lockApp('A senha foi alterada em outro aparelho. Entre com a nova senha.');
-            return false;
-          }
+          return false;
         }
-        if (lockEnabled && !isUnlocked) return false; // ignora dados abertos enquanto bloqueado
-        const payload = extractPayloadFromExternalJson(obj);
-        if (!payload) return false;
-        const pts = Number(payload.updatedAt) || 0;
-        if (pts <= lastKnownRemoteUpdatedAt) return false;
-        applySerializablePayload(payload);
+        if (localDirty) { schedulePush(); return false; } // o envio vai juntar as alterações
+        remoteGen++;
+        remoteVersion = r.version;
+        remoteBasePayload = clone(r.payload);
+        if (r.payload) applySerializablePayload(r.payload);
+        persistLocal();
         renderAll();
+        if (isManual) showToast('Lançamentos atualizados!');
         return true;
       }
+      function fetchRemoteFeed(_url, isManual) { return pullRemote(isManual); }
 
-      // ==================== TELA DE LOGIN ====================
-      let authBooted = false;
-      let authMode = 'loading';
-
+      // ---------- Tela de entrada ----------
       function setAuthMessage(text, isInfo) {
         const box = document.getElementById('auth-message');
         if (!box) return;
@@ -1883,73 +1775,113 @@
           (isInfo ? 'bg-blue-50 border-blue-200 text-blue-800' : 'bg-rose-50 border-rose-200 text-rose-700');
       }
 
-      function showAuthScreen(mode, message) {
+      const AUTH_VIEWS = {
+        loading: { title: 'Carregando...', subtitle: 'Verificando seu acesso', fields: [] },
+        login: {
+          title: 'Entrar', subtitle: 'Acesse com o seu e-mail e senha',
+          fields: ['email', 'password', 'remember'], submit: 'Entrar',
+          links: [['Esqueci a senha / primeiro acesso', 'code-email'], ['Não tem conta? Solicitar acesso', 'request']]
+        },
+        request: {
+          title: 'Solicitar acesso', subtitle: 'Vamos enviar um código para confirmar o seu e-mail',
+          fields: ['name', 'email'], submit: 'Enviar código',
+          links: [['Já tenho conta — entrar', 'login']],
+          help: 'Depois de confirmar o e-mail, o administrador libera o seu acesso e você cria a sua senha.'
+        },
+        'code-email': {
+          title: 'Entrar com código', subtitle: 'Para criar ou redefinir a sua senha',
+          fields: ['email'], submit: 'Enviar código',
+          links: [['Voltar para o login', 'login']]
+        },
+        code: {
+          title: 'Digite o código', subtitle: '',
+          fields: ['code', 'remember'], submit: 'Confirmar',
+          links: [['Reenviar código', 'resend'], ['Voltar', 'login']],
+          help: 'Não chegou? Veja também a caixa de spam ou lixo eletrônico.'
+        },
+        pending: {
+          title: 'Aguardando aprovação', subtitle: '',
+          fields: [], submit: 'Verificar agora',
+          links: [['Sair', 'logout']],
+          help: 'Você recebe um e-mail assim que o administrador liberar o acesso. Depois é só voltar aqui.'
+        },
+        setpass: {
+          title: 'Crie a sua senha', subtitle: 'Você vai usá-la para entrar nos próximos acessos',
+          fields: ['password', 'confirm'], submit: 'Salvar senha', passwordLabel: 'Nova senha (mínimo 6 caracteres)'
+        },
+        change: {
+          title: 'Alterar senha', subtitle: 'Os outros aparelhos vão pedir a nova senha',
+          fields: ['current', 'password', 'confirm'], submit: 'Alterar senha', cancel: 'Cancelar',
+          passwordLabel: 'Nova senha (mínimo 6 caracteres)'
+        }
+      };
+
+      function showAuthScreen(mode, message, isInfo) {
         authMode = mode;
+        const v = AUTH_VIEWS[mode];
         const scr = document.getElementById('auth-screen');
-        if (!scr) return;
+        if (!scr || !v) return;
         const show = function (id, visible) {
           const el = document.getElementById(id);
           if (el) el.classList.toggle('hidden', !visible);
         };
-        const title = document.getElementById('auth-title');
-        const subtitle = document.getElementById('auth-subtitle');
-        const help = document.getElementById('auth-help');
-        const submitBtn = document.getElementById('auth-submit-btn');
-        const cancelBtn = document.getElementById('auth-cancel-btn');
-        const pwdLabel = document.getElementById('auth-password-label');
-        const pwdInput = document.getElementById('auth-password');
-
-        ['auth-current', 'auth-password', 'auth-confirm'].forEach(function (id) {
-          const el = document.getElementById(id);
-          if (el) el.value = '';
+        const has = function (f) { return v.fields.indexOf(f) !== -1; };
+        ['auth-current', 'auth-password', 'auth-confirm', 'auth-code'].forEach(function (id) {
+          const el = document.getElementById(id); if (el) el.value = '';
         });
-        setAuthMessage(message || '', false);
+        if (has('email')) document.getElementById('auth-email').value = authFlow.email || '';
+        if (has('name')) document.getElementById('auth-name').value = authFlow.nome || '';
+        show('auth-name-group', has('name'));
+        show('auth-email-group', has('email'));
+        show('auth-code-group', has('code'));
+        show('auth-current-group', has('current'));
+        show('auth-password-group', has('password'));
+        show('auth-confirm-group', has('confirm'));
+        show('auth-remember-group', has('remember'));
+        show('auth-actions', !!v.submit);
+        document.getElementById('auth-submit-btn').textContent = v.submit || '';
+        const cancelBtn = document.getElementById('auth-cancel-btn');
+        const cancelText = v.cancel || (mode === 'setpass' && session && session.user && session.user.hasPassword ? 'Agora não' : '');
+        cancelBtn.classList.toggle('hidden', !cancelText);
+        cancelBtn.textContent = cancelText;
+        document.getElementById('auth-password-label').textContent = v.passwordLabel || 'Senha';
+        document.getElementById('auth-password').setAttribute('autocomplete', has('confirm') ? 'new-password' : 'current-password');
 
-        const isLoading = mode === 'loading';
-        show('auth-current-group', mode === 'change');
-        show('auth-password-group', !isLoading);
-        show('auth-confirm-group', mode === 'setup' || mode === 'change');
-        show('auth-remember-group', !isLoading);
-        show('auth-actions', !isLoading);
-        show('auth-help', !isLoading);
-        cancelBtn.classList.toggle('hidden', !(mode === 'setup' || mode === 'change'));
+        let subtitle = v.subtitle;
+        if (mode === 'code') subtitle = 'Enviamos um código para ' + authFlow.email;
+        if (mode === 'pending') subtitle = (session && session.user ? session.user.nome + ', seu' : 'Seu') + ' e-mail foi confirmado. O administrador precisa liberar o seu acesso.';
+        document.getElementById('auth-title').textContent = v.title;
+        document.getElementById('auth-subtitle').textContent = subtitle;
 
-        if (mode === 'loading') {
-          title.textContent = 'Carregando...';
-          subtitle.textContent = 'Verificando seus dados';
-        } else if (mode === 'login') {
-          title.textContent = 'Entrar';
-          subtitle.textContent = 'Digite sua senha para acessar seus dados';
-          pwdLabel.textContent = 'Senha';
-          pwdInput.setAttribute('autocomplete', 'current-password');
-          submitBtn.textContent = 'Entrar';
-          help.textContent = 'Esqueceu a senha? Os dados são criptografados com ela e não podem ser recuperados sem ela. Se tiver um backup (.json), importe-o depois de criar uma nova senha em outro aparelho.';
-        } else if (mode === 'setup') {
-          title.textContent = 'Criar senha de acesso';
-          subtitle.textContent = 'Protege seus lançamentos neste e em todos os aparelhos';
-          pwdLabel.textContent = 'Nova senha (mínimo 6 caracteres)';
-          pwdInput.setAttribute('autocomplete', 'new-password');
-          submitBtn.textContent = 'Criar senha';
-          cancelBtn.textContent = 'Agora não';
-          help.textContent = 'Os dados passam a ser gravados criptografados (AES-256) no aparelho e no dados.json do GitHub. Guarde bem a senha: sem ela não há como recuperar os dados.';
-        } else if (mode === 'change') {
-          title.textContent = 'Alterar senha';
-          subtitle.textContent = 'Os dados serão criptografados novamente com a nova senha';
-          pwdLabel.textContent = 'Nova senha (mínimo 6 caracteres)';
-          pwdInput.setAttribute('autocomplete', 'new-password');
-          submitBtn.textContent = 'Alterar senha';
-          cancelBtn.textContent = 'Cancelar';
-          help.textContent = 'Os outros aparelhos vão pedir a nova senha na próxima atualização.';
-        }
+        const links = v.links || [];
+        show('auth-links', links.length > 0);
+        [0, 1].forEach(function (i) {
+          const btn = document.getElementById('auth-link-' + (i + 1));
+          if (!links[i]) { btn.classList.add('hidden'); return; }
+          btn.classList.remove('hidden');
+          btn.textContent = links[i][0];
+          btn.setAttribute('data-go', links[i][1]);
+        });
+        const help = document.getElementById('auth-help');
+        help.textContent = v.help || '';
+        show('auth-help', !!v.help);
+        setAuthMessage(message || '', isInfo);
 
         scr.classList.add('is-open');
         document.body.classList.add('auth-locked');
-        if (!isLoading) {
+        if (mode !== 'loading') {
           setTimeout(function () {
-            const first = document.getElementById(mode === 'change' ? 'auth-current' : 'auth-password');
-            if (first) first.focus();
+            const order = ['name', 'email', 'code', 'current', 'password'];
+            for (let i = 0; i < order.length; i++) {
+              if (!has(order[i])) continue;
+              const el = document.getElementById('auth-' + order[i]);
+              if (order[i] === 'email' && el.value && has('password')) continue;
+              if (el) { el.focus(); break; }
+            }
+            if (has('email') && has('password') && document.getElementById('auth-email').value) document.getElementById('auth-password').focus();
           }, 50);
         }
+        if (mode === 'pending') startPendingPoll(); else stopPendingPoll();
       }
 
       function hideAuthScreen() {
@@ -1957,112 +1889,58 @@
         if (scr) scr.classList.remove('is-open');
         document.body.classList.remove('auth-locked');
         authMode = 'none';
+        stopPendingPoll();
         updateSecurityUI();
       }
 
-      function lockApp(message) {
-        cryptoKey = null;
-        cryptoSalt = null;
-        isUnlocked = false;
-        forgetRememberedAuth();
-        updateSecurityUI();
-        showAuthScreen('login', message);
+      function startPendingPoll() {
+        stopPendingPoll();
+        pendingPollTimer = setInterval(function () { if (document.visibilityState === 'visible') checkPending(false); }, 20000);
       }
-
-      function lockNow() {
-        forgetRememberedAuth();
-        location.reload();
+      function stopPendingPoll() {
+        if (pendingPollTimer) clearInterval(pendingPollTimer);
+        pendingPollTimer = null;
       }
-
-      function updateSecurityUI() {
-        const headerLock = document.getElementById('header-lock-btn');
-        if (headerLock) headerLock.classList.toggle('hidden', !(lockEnabled && isUnlocked));
-        const badge = document.getElementById('sec-badge');
-        const text = document.getElementById('sec-status-text');
-        const createBtn = document.getElementById('sec-create-btn');
-        const changeBtn = document.getElementById('sec-change-btn');
-        const lockBtn = document.getElementById('sec-lock-btn');
-        if (!badge) return;
-        if (lockEnabled) {
-          badge.textContent = 'Protegido';
-          badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800';
-          text.textContent = 'Os dados estão criptografados com a sua senha no aparelho e no dados.json enviado ao GitHub.';
-        } else {
-          badge.textContent = 'Sem senha';
-          badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-200 text-slate-700';
-          text.textContent = 'Qualquer pessoa com o link do site (ou do repositório) pode ver seus lançamentos. Crie uma senha para criptografar os dados.';
+      async function checkPending(isManual) {
+        if (!session) return;
+        const r = await api('me');
+        if (!r.ok) { if (isManual && session) setAuthMessage(apiMessage(r)); return; }
+        session.user = r.user; saveSession();
+        if (r.user.status === 'aprovado') {
+          showAuthScreen('setpass', 'Seu acesso foi liberado! Crie a sua senha para continuar.', true);
+        } else if (isManual) {
+          setAuthMessage('Ainda aguardando a aprovação do administrador.', true);
         }
-        createBtn.classList.toggle('hidden', lockEnabled);
-        changeBtn.classList.toggle('hidden', !lockEnabled);
-        lockBtn.classList.add('hidden'); // para bloquear, use o botão Sair no topo
       }
 
-      function decideAuthScreen() {
-        if (isUnlocked) { hideAuthScreen(); return; }
-        if (lockEnabled) {
-          showAuthScreen('login', pendingEnvelope ? '' : 'Não foi possível carregar os dados protegidos. Verifique a conexão e tente entrar novamente.');
+      async function sendCode(purpose) {
+        const r = await api('send_code', { email: authFlow.email, nome: authFlow.nome, mode: purpose === 'signup' ? 'signup' : 'login' }, { noToken: true });
+        if (r.ok) {
+          lastCodeSentAt = Date.now();
+          showAuthScreen('code', 'Código enviado! Confira o seu e-mail.', true);
+          return true;
+        }
+        setAuthMessage(apiMessage(r));
+        return false;
+      }
+
+      // Decide para onde ir depois de entrar (por código ou senha)
+      function routeUser(viaCode) {
+        const u = session.user;
+        if (u.status === 'pendente') { showAuthScreen('pending'); return; }
+        if (u.status === 'bloqueado') { forceSignOut(API_MESSAGES.blocked); return; }
+        if (!u.hasPassword || viaCode) {
+          showAuthScreen('setpass', u.hasPassword ? 'Crie uma nova senha ou toque em "Agora não".' : '', true);
           return;
         }
-        if (safeStorage.getItem(SKIP_SETUP_KEY) === '1') { hideAuthScreen(); return; }
-        showAuthScreen('setup');
-      }
-
-      async function bootAuth() {
-        if (!window.crypto || !window.crypto.subtle) {
-          // Sem criptografia disponível (ex.: página aberta sem HTTPS)
-          await fetchRemoteFeed(remoteFeedUrl, false);
-          authBooted = true;
-          if (lockEnabled) {
-            showAuthScreen('login', 'Este navegador não permite abrir os dados protegidos. Abra o site pelo endereço https://.');
-          } else {
-            hideAuthScreen();
-          }
-          return;
-        }
-        if (await restoreRememberedKey()) {
-          await loadRemoteBase();
-          if (pendingEnvelope) {
-            try {
-              const payload = await decryptEnvelope(pendingEnvelope, cryptoKey);
-              if (!sameSalt(pendingEnvelope)) {
-                cryptoSalt = b64ToBytes(pendingEnvelope.kdf.salt);
-                cryptoIter = Number(pendingEnvelope.kdf.iter) || PBKDF2_ITER;
-              }
-              isUnlocked = true;
-              lastKnownRemoteUpdatedAt = 0;
-              applySerializablePayload(payload);
-              renderAll();
-            } catch (e) {
-              cryptoKey = null;
-              cryptoSalt = null;
-              forgetRememberedAuth();
-            }
-          }
-        }
-        await fetchRemoteFeed(remoteFeedUrl, false);
-        if (cryptoKey && !lockEnabled) {
-          cryptoKey = null;
-          cryptoSalt = null;
-          forgetRememberedAuth();
-        }
-        authBooted = true;
-        decideAuthScreen();
-        if (isUnlocked && localDirty) scheduleGitHubAutoPush(); // alterações que ficaram sem enviar
-        else detectUnsentChanges();
-      }
-
-      async function keysEqual(a, b) {
-        const ra = new Uint8Array(await crypto.subtle.exportKey('raw', a));
-        const rb = new Uint8Array(await crypto.subtle.exportKey('raw', b));
-        if (ra.length !== rb.length) return false;
-        let diff = 0;
-        for (let i = 0; i < ra.length; i++) diff |= ra[i] ^ rb[i];
-        return diff === 0;
+        enterApp();
       }
 
       async function handleAuthSubmit(e) {
         e.preventDefault();
-        if (authMode === 'loading' || authMode === 'none') return;
+        const mode = authMode;
+        if (mode === 'loading' || mode === 'none') return;
+        const val = function (id) { return (document.getElementById(id).value || '').trim(); };
         const pwd = document.getElementById('auth-password').value;
         const confirmPwd = document.getElementById('auth-confirm').value;
         const remember = document.getElementById('auth-remember').checked;
@@ -2070,101 +1948,305 @@
         const originalLabel = submitBtn.textContent;
         setAuthMessage('');
 
-        if (authMode !== 'login') {
-          if (pwd.length < 6) { setAuthMessage('A senha precisa ter pelo menos 6 caracteres.'); return; }
+        if (mode === 'setpass' || mode === 'change') {
+          if (pwd.length < 6) { setAuthMessage(API_MESSAGES.weak_password); return; }
           if (pwd !== confirmPwd) { setAuthMessage('A confirmação não confere com a senha.'); return; }
-        } else if (!pwd) {
-          setAuthMessage('Digite a senha.');
+        }
+        submitBtn.textContent = 'Aguarde...';
+        submitBtn.disabled = true;
+        try {
+          if (mode === 'login') {
+            authFlow.email = val('auth-email').toLowerCase();
+            if (!authFlow.email || !pwd) { setAuthMessage('Digite o e-mail e a senha.'); return; }
+            const r = await api('login', { email: authFlow.email, password: pwd, remember: remember }, { noToken: true });
+            if (!r.ok) {
+              if (r.error === 'pending') { setAuthMessage(API_MESSAGES.pending, true); return; }
+              setAuthMessage(apiMessage(r));
+              return;
+            }
+            session = { token: r.token, user: r.user, remember: remember };
+            saveSession();
+            routeUser(false);
+          } else if (mode === 'request') {
+            authFlow.nome = val('auth-name');
+            authFlow.email = val('auth-email').toLowerCase();
+            authFlow.purpose = 'signup';
+            if (authFlow.nome.length < 2) { setAuthMessage(API_MESSAGES.bad_name); return; }
+            await sendCode('signup');
+          } else if (mode === 'code-email') {
+            authFlow.email = val('auth-email').toLowerCase();
+            authFlow.purpose = 'login';
+            await sendCode('login');
+          } else if (mode === 'code') {
+            const code = val('auth-code').replace(/\D/g, '');
+            if (code.length !== 6) { setAuthMessage('Digite os 6 números do código.'); return; }
+            const r = await api('verify_code', { email: authFlow.email, code: code, remember: remember }, { noToken: true });
+            if (!r.ok) { setAuthMessage(apiMessage(r)); return; }
+            session = { token: r.token, user: r.user, remember: remember };
+            saveSession();
+            routeUser(true);
+          } else if (mode === 'pending') {
+            await checkPending(true);
+          } else if (mode === 'setpass' || mode === 'change') {
+            const data = { password: pwd };
+            if (mode === 'change') data.current = document.getElementById('auth-current').value;
+            const r = await api('set_password', data);
+            if (!r.ok) { if (session) setAuthMessage(apiMessage(r)); return; }
+            session.user = r.user;
+            saveSession();
+            if (mode === 'change') { hideAuthScreen(); showToast('Senha alterada!'); }
+            else { showToast('Senha criada!'); enterApp(); }
+          }
+        } finally {
+          if (authMode === mode) submitBtn.textContent = originalLabel;
+          submitBtn.disabled = false;
+        }
+      }
+
+      function handleAuthLink(go) {
+        if (go === 'resend') {
+          const wait = 60 - Math.floor((Date.now() - lastCodeSentAt) / 1000);
+          if (wait > 0) { setAuthMessage('Aguarde ' + wait + ' segundos para reenviar.', true); return; }
+          sendCode(authFlow.purpose);
           return;
         }
-
-        submitBtn.textContent = 'Aguarde...';
-        try {
-          if (authMode === 'login') {
-            if (!pendingEnvelope) await fetchRemoteFeed(remoteFeedUrl, false);
-            if (!pendingEnvelope) {
-              setAuthMessage('Dados protegidos não encontrados. Verifique a conexão e tente novamente.');
-              return;
-            }
-            const env = pendingEnvelope;
-            const salt = b64ToBytes(env.kdf.salt);
-            const iter = Number(env.kdf.iter) || PBKDF2_ITER;
-            const key = await deriveKey(pwd, salt, iter);
-            let payload;
-            try {
-              payload = await decryptEnvelope(env, key);
-            } catch (err) {
-              setAuthMessage('Senha incorreta.');
-              document.getElementById('auth-password').select();
-              return;
-            }
-            cryptoKey = key;
-            cryptoSalt = salt;
-            cryptoIter = iter;
-            isUnlocked = true;
-            lastKnownRemoteUpdatedAt = 0;
-            applySerializablePayload(payload);
-            await rememberAuth(remember);
-            await loadRemoteBase();
-            renderAll();
-            hideAuthScreen();
-            showToast('Bem-vindo!');
-            if (localDirty) scheduleGitHubAutoPush(); // alterações deste aparelho que ficaram sem enviar
-            else detectUnsentChanges();
-            fetchRemoteFeed(remoteFeedUrl, false);
-          } else if (authMode === 'setup') {
-            cryptoSalt = crypto.getRandomValues(new Uint8Array(16));
-            cryptoIter = PBKDF2_ITER;
-            cryptoKey = await deriveKey(pwd, cryptoSalt, cryptoIter);
-            markLockEnabled();
-            isUnlocked = true;
-            await rememberAuth(remember);
-            saveState();
-            hideAuthScreen();
-            showToast('Senha criada! Enviando dados protegidos...');
-          } else if (authMode === 'change') {
-            const current = document.getElementById('auth-current').value;
-            const currentKey = await deriveKey(current, cryptoSalt, cryptoIter);
-            if (!(await keysEqual(currentKey, cryptoKey))) {
-              setAuthMessage('A senha atual está incorreta.');
-              return;
-            }
-            pendingWriteAuth = {
-              proof: await writeProofFor(cryptoKey),
-              rawKey: bytesToB64(await crypto.subtle.exportKey('raw', cryptoKey))
-            };
-            cryptoSalt = crypto.getRandomValues(new Uint8Array(16));
-            cryptoIter = PBKDF2_ITER;
-            cryptoKey = await deriveKey(pwd, cryptoSalt, cryptoIter);
-            await rememberAuth(remember);
-            saveState();
-            hideAuthScreen();
-            showToast('Senha alterada!');
-          }
-        } catch (err) {
-          setAuthMessage('Erro: ' + (err && err.message ? err.message : 'não foi possível concluir.'));
-        } finally {
-          submitBtn.textContent = originalLabel;
+        if (go === 'logout') { signOut(); return; }
+        if (go === 'login' || go === 'request' || go === 'code-email') {
+          const emailEl = document.getElementById('auth-email');
+          if (emailEl && emailEl.value.trim()) authFlow.email = emailEl.value.trim().toLowerCase();
+          showAuthScreen(go);
         }
+      }
+
+      // ---------- Entrar, sair ----------
+      async function enterApp() {
+        const cache = loadLocalCache();
+        if (cache) {
+          remoteVersion = Number(cache.version) || 0;
+          remoteBasePayload = cache.base || null;
+          localDirty = !!cache.dirty;
+          applySerializablePayload(cache.payload);
+        }
+        isUnlocked = true;
+        hideAuthScreen();
+        renderAll();
+        updateAccountUI();
+        const isFirst = !cache;
+        await pullRemote(false);
+        if (localDirty) schedulePush();
+        if (session && session.user.isAdmin) refreshAdminUsers();
+        if (isFirst && remoteVersion === 0 && !(state.transactions || []).length) {
+          showToast('Bem-vindo! Se você usava um app anterior, importe os dados em Configurações.');
+          if (session.user.isAdmin) openSettings();
+        } else {
+          showToast('Bem-vindo, ' + (session.user.nome || '').split(' ')[0] + '!');
+        }
+      }
+
+      function resetDataState() {
+        isUnlocked = false;
+        remoteVersion = 0;
+        remoteBasePayload = null;
+        localDirty = false;
+        state.transactions = [];
+        state.goals = [];
+        state.investments = { wallets: [], records: [] };
+        state.people = [];
+        state.paymentMethods = null;
+      }
+
+      // Sai: envia o que faltar, apaga a sessão e a cópia local deste aparelho
+      async function signOut() {
+        if (isUnlocked && localDirty) {
+          const ok = await pushNow();
+          if (!ok && localDirty && !confirm('Há alterações que ainda não foram enviadas ao servidor e serão perdidas. Sair mesmo assim?')) return;
+        }
+        if (session) await api('logout', {}, {});
+        clearLocalCache();
+        session = null;
+        clearStoredSession();
+        location.reload();
+      }
+      function forceSignOut(message) {
+        if (!session) return;
+        clearLocalCache();
+        session = null;
+        clearStoredSession();
+        resetDataState();
+        renderAll();
+        document.querySelectorAll('.modal-backdrop').forEach(function (m) { m.classList.remove('is-open'); });
+        showAuthScreen('login', message);
+      }
+      function lockNow() { signOut(); }
+
+      async function bootAuth() {
+        if (!window.fetch) { showAuthScreen('login', 'Navegador sem suporte. Atualize o navegador.'); return; }
+        const stored = readStoredSession();
+        if (!stored) { showAuthScreen('login'); return; }
+        session = stored;
+        authFlow.email = stored.user.email || '';
+        const r = await api('me');
+        if (!session) return; // sessão encerrada no servidor (api já mostrou a tela de login)
+        if (r.ok) {
+          session.user = r.user;
+          saveSession();
+          if (r.user.status === 'pendente') { showAuthScreen('pending'); return; }
+          if (!r.user.hasPassword) { showAuthScreen('setpass'); return; }
+          enterApp();
+          return;
+        }
+        if (r.error === 'network' || r.error === 'server') {
+          // Sem conexão: abre com a cópia deste aparelho e envia quando a conexão voltar
+          if (session.user.status === 'aprovado' && loadLocalCache()) {
+            enterApp();
+            updateSyncStatusUI('error');
+            return;
+          }
+          showAuthScreen('login', apiMessage(r));
+          return;
+        }
+        forceSignOut(apiMessage(r));
+      }
+
+      // ---------- Configurações: conta, usuários e importação ----------
+      function updateSecurityUI() {
+        const headerLock = document.getElementById('header-lock-btn');
+        if (headerLock) headerLock.classList.toggle('hidden', !isUnlocked);
+      }
+      function updateAccountUI() {
+        if (!session) return;
+        const u = session.user;
+        document.getElementById('acc-name').textContent = u.nome || '';
+        document.getElementById('acc-email').textContent = u.email || '';
+        const badge = document.getElementById('acc-badge');
+        badge.textContent = u.isAdmin ? 'Administrador' : 'Usuário';
+        badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full ' + (u.isAdmin ? 'bg-indigo-100 text-indigo-800' : 'bg-emerald-100 text-emerald-800');
+        document.getElementById('admin-section').classList.toggle('hidden', !u.isAdmin);
+        updateSecurityUI();
+      }
+      function openSettings() {
+        updateAccountUI();
+        document.getElementById('imp-status').textContent = '';
+        if (session && session.user.isAdmin) refreshAdminUsers();
+        document.getElementById('sync-modal').classList.add('is-open');
+      }
+
+      const STATUS_CHIP = {
+        pendente: ['Aguardando', 'bg-amber-100 text-amber-800'],
+        aprovado: ['Liberado', 'bg-emerald-100 text-emerald-800'],
+        bloqueado: ['Bloqueado', 'bg-rose-100 text-rose-700']
+      };
+      async function refreshAdminUsers() {
+        if (!session || !session.user.isAdmin) return;
+        const r = await api('admin_list');
+        if (!r.ok) return;
+        adminUsers = r.users || [];
+        renderAdminUsers();
+      }
+      function renderAdminUsers() {
+        const pending = adminUsers.filter(function (u) { return u.status === 'pendente'; }).length;
+        const badge = document.getElementById('admin-pending-badge');
+        if (badge) { badge.textContent = String(pending); badge.classList.toggle('hidden', !pending); }
+        const list = document.getElementById('admin-users-list');
+        if (!list) return;
+        if (!adminUsers.length) { list.innerHTML = '<p class="text-[11px] text-slate-500">Nenhum usuário ainda.</p>'; return; }
+        list.innerHTML = adminUsers.map(function (u) {
+          const chip = STATUS_CHIP[u.status] || ['', ''];
+          const btn = function (action, label, cls) {
+            return '<button type="button" data-admin-action="' + action + '" data-user-id="' + escapeHtml(u.id) + '" class="px-2.5 py-1 text-[11px] font-semibold rounded-lg cursor-pointer ' + cls + '">' + label + '</button>';
+          };
+          let actions = '';
+          if (!u.isAdmin) {
+            if (u.status !== 'aprovado') actions += btn('aprovado', u.status === 'bloqueado' ? 'Desbloquear' : 'Aprovar', 'bg-emerald-600 hover:bg-emerald-700 text-white');
+            if (u.status !== 'bloqueado') actions += btn('bloqueado', u.status === 'pendente' ? 'Recusar' : 'Bloquear', 'bg-white hover:bg-slate-100 text-slate-700 border border-slate-300');
+            actions += btn('delete', 'Excluir', 'text-rose-600 hover:bg-rose-50');
+          }
+          const info = u.isAdmin ? 'Administrador' : (u.status === 'aprovado' && !u.hasPassword ? 'Ainda não criou a senha' : (u.lastLoginAt ? 'Último acesso: ' + new Date(u.lastLoginAt).toLocaleDateString('pt-BR') : 'Pedido em ' + new Date(u.createdAt).toLocaleDateString('pt-BR')));
+          return '<div class="p-3 rounded-xl bg-white border border-slate-200 space-y-2">' +
+            '<div class="flex items-start justify-between gap-2"><div class="min-w-0">' +
+            '<p class="text-xs font-bold text-slate-900 truncate">' + escapeHtml(u.nome) + '</p>' +
+            '<p class="text-[11px] text-slate-500 truncate">' + escapeHtml(u.email) + '</p>' +
+            '<p class="text-[10px] text-slate-400">' + escapeHtml(info) + '</p></div>' +
+            '<span class="shrink-0 text-[10px] font-bold px-2 py-0.5 rounded-full ' + chip[1] + '">' + chip[0] + '</span></div>' +
+            (actions ? '<div class="flex flex-wrap gap-1.5">' + actions + '</div>' : '') + '</div>';
+        }).join('');
+      }
+      async function handleAdminAction(action, userId) {
+        const u = adminUsers.find(function (x) { return x.id === userId; });
+        if (!u) return;
+        let r;
+        if (action === 'delete') {
+          if (!confirm('Excluir ' + u.nome + ' e todos os lançamentos dessa conta? Não dá para desfazer.')) return;
+          r = await api('admin_delete', { userId: userId });
+        } else {
+          if (action === 'bloqueado' && !confirm((u.status === 'pendente' ? 'Recusar o pedido de ' : 'Bloquear ') + u.nome + '?')) return;
+          r = await api('admin_set', { userId: userId, status: action });
+        }
+        if (!r.ok) { showToast(apiMessage(r), true); return; }
+        if (action === 'aprovado') showToast(r.mailFailed ? 'Liberado, mas o e-mail de aviso não foi enviado.' : u.nome + ' foi liberado e recebeu um e-mail.', !!r.mailFailed);
+        else if (action === 'delete') showToast('Usuário excluído.');
+        else showToast(u.nome + ' foi bloqueado.');
+        refreshAdminUsers();
+      }
+
+      async function importLegacy() {
+        const source = document.getElementById('imp-source').value;
+        const pwd = document.getElementById('imp-password').value;
+        const status = document.getElementById('imp-status');
+        const setStatus = function (t, err) { status.textContent = t; status.className = 'text-[11px] ' + (err ? 'text-rose-600 font-semibold' : 'text-slate-600'); };
+        if (!pwd) { setStatus('Digite a senha do app antigo.', true); return; }
+        if (!window.crypto || !crypto.subtle) { setStatus('Navegador sem suporte. Abra pelo endereço https://.', true); return; }
+        setStatus('Buscando dados...');
+        let env;
+        try {
+          const resp = await fetch(LEGACY_SOURCES[source] + '?t=' + Date.now(), { cache: 'no-store' });
+          env = resp.ok ? await resp.json() : null;
+        } catch (e) { env = null; }
+        if (!isEnvelope(env)) { setStatus('Não foi possível ler os dados do app antigo.', true); return; }
+        setStatus('Abrindo com a senha...');
+        let payload;
+        try {
+          const key = await deriveKey(pwd, b64ToBytes(env.kdf.salt), Number(env.kdf.iter) || PBKDF2_ITER);
+          payload = await decryptEnvelope(env, key);
+        } catch (e) { setStatus('Senha incorreta para esse app.', true); return; }
+        const n = (payload.transactions || []).length;
+        if ((state.transactions || []).length && !confirm('Substituir os ' + state.transactions.length + ' lançamentos atuais da sua conta pelos ' + n + ' do app antigo?')) {
+          setStatus('Importação cancelada.');
+          return;
+        }
+        applySerializablePayload(payload);
+        saveState();
+        renderAll();
+        document.getElementById('imp-password').value = '';
+        setStatus(n + ' lançamentos importados.');
+        showToast('Dados importados: ' + n + ' lançamentos.');
       }
 
       function wireAuthUI() {
         document.getElementById('auth-form').addEventListener('submit', handleAuthSubmit);
         document.getElementById('auth-cancel-btn').addEventListener('click', function () {
-          if (authMode === 'setup' && !lockEnabled) safeStorage.setItem(SKIP_SETUP_KEY, '1');
-          hideAuthScreen();
+          if (authMode === 'change') { hideAuthScreen(); return; }
+          if (authMode === 'setpass') enterApp();
+        });
+        ['auth-link-1', 'auth-link-2'].forEach(function (id) {
+          document.getElementById(id).addEventListener('click', function () { handleAuthLink(this.getAttribute('data-go')); });
+        });
+        document.getElementById('auth-code').addEventListener('input', function () {
+          this.value = this.value.replace(/\D/g, '').slice(0, 6);
         });
         document.getElementById('header-lock-btn').addEventListener('click', lockNow);
-        document.getElementById('sec-lock-btn').addEventListener('click', lockNow);
-        document.getElementById('sec-create-btn').addEventListener('click', function () {
-          document.getElementById('sync-modal').classList.remove('is-open');
-          showAuthScreen('setup');
-        });
+        document.getElementById('acc-logout-btn').addEventListener('click', lockNow);
         document.getElementById('sec-change-btn').addEventListener('click', function () {
           if (!isUnlocked) return;
           document.getElementById('sync-modal').classList.remove('is-open');
           showAuthScreen('change');
         });
+        document.getElementById('admin-refresh-btn').addEventListener('click', refreshAdminUsers);
+        document.getElementById('admin-users-list').addEventListener('click', function (e) {
+          const b = e.target.closest('[data-admin-action]');
+          if (b) handleAdminAction(b.getAttribute('data-admin-action'), b.getAttribute('data-user-id'));
+        });
+        document.getElementById('imp-btn').addEventListener('click', importLegacy);
         updateSecurityUI();
       }
 
@@ -2216,68 +2298,23 @@
       function refreshAlertDot() {
         const d = document.getElementById('sync-status-dot');
         if (d) d.classList.toggle('hidden', !(fetchFailing || pushFailing));
-      }
-
-      function updateSyncStatusUI(mode, customText) {
-        const dot = document.getElementById('sync-status-dot');
-        const label = document.getElementById('sync-header-label');
-        const badge = document.getElementById('sync-badge-state');
-        const lastUpdateLabel = document.getElementById('sync-last-update-label');
-        const footerInd = document.getElementById('storage-mode-indicator');
-
-        if (dot) {
-          // Só aparece quando há falha ao ler ou ao enviar
-          if (mode !== 'syncing') fetchFailing = mode === 'error';
-          refreshAlertDot();
-        }
         const gearBtn = document.getElementById('open-sync-modal-btn');
-        if (gearBtn) gearBtn.title = mode === 'error' ? 'Configurações — sem conexão com o servidor' : 'Configurações';
-        if (label) {
-          label.textContent = mode === 'syncing' ? 'Atualizando...' : (mode === 'error' ? 'Sem conexão' : 'Sincronizado');
-        }
-        if (badge) {
-          badge.textContent = mode === 'syncing' ? 'Buscando...' : 'Automático';
-          badge.className =
-            'text-[10px] font-bold px-2 py-0.5 rounded-full ' +
-            (mode === 'syncing' ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-800');
-        }
-        if (customText && lastUpdateLabel) {
-          lastUpdateLabel.textContent = customText;
-        }
-        if (footerInd) {
-          footerInd.textContent = usingMemoryFallback
-            ? 'Modo de sessão ativa • Atualização automática ligada'
-            : 'Sincronização automática ativa • ' + remoteFeedUrl;
-        }
+        if (gearBtn) gearBtn.title = (fetchFailing || pushFailing) ? 'Configurações — sem conexão com o servidor' : 'Configurações';
       }
-
-      // Atualiza status visual e mensagens da integração com GitHub
-      function updateGitHubUI(statusMessage, statusType) {
-        const badge = document.getElementById('github-auto-badge');
-        const statusEl = document.getElementById('gh-push-status-text');
-        if (badge) {
-          if (ghConfig.enabled) {
-            badge.textContent = statusType === 'syncing' ? 'Enviando...' : 'Auto Ativo';
-            badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full ' +
-              (statusType === 'syncing' ? 'bg-amber-100 text-amber-800' : 'bg-indigo-100 text-indigo-800');
-          } else {
-            badge.textContent = 'Pausado';
-            badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-200 text-slate-700';
-          }
-        }
-        if (statusType === 'error' || statusType === 'ok') { pushFailing = statusType === 'error'; refreshAlertDot(); }
-        if (statusEl && statusMessage) {
-          statusEl.textContent = statusMessage;
-          statusEl.className = 'text-[11px] ' + (statusType === 'error' ? 'text-rose-600 font-semibold' : 'text-slate-600');
-        }
+      function updateSyncStatusUI(mode) {
+        if (mode !== 'syncing') fetchFailing = mode === 'error';
+        refreshAlertDot();
+      }
+      function setPushStatus(mode) {
+        pushFailing = mode === 'error';
+        refreshAlertDot();
       }
 
       // Garante que nenhum botão ou modal fique travado/desabilitado durante ou após envios
       function unlockAllPanelButtons() {
-        isPushingToGitHub = false;
         const buttons = document.querySelectorAll('button, [role="button"]');
         buttons.forEach(function (btn) {
-          if (btn.id === 'install-pwa-btn' || btn.id === 'modal-install-pwa-btn') return;
+          if (btn.id === 'install-pwa-btn' || btn.id === 'modal-install-pwa-btn' || btn.id === 'auth-submit-btn') return;
           btn.disabled = false;
           btn.removeAttribute('disabled');
           btn.removeAttribute('aria-disabled');
@@ -2288,317 +2325,6 @@
         });
       }
 
-      function exportJSONBackup() {
-        const payload = buildSerializablePayload();
-        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8;' });
-        const url = URL.createObjectURL(blob);
-        const link = document.createElement('a');
-        link.href = url;
-        link.download = 'gon-eleni-dados-' + new Date().toISOString().slice(0, 10) + '.json';
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
-        URL.revokeObjectURL(url);
-        showToast('Arquivo JSON exportado!');
-      }
-
-      function handleImportJSONFile(file) {
-        if (!file) return;
-        const reader = new FileReader();
-        reader.onload = function (ev) {
-          try {
-            const parsed = JSON.parse(String(ev.target.result || ''));
-            if (isEnvelope(parsed)) {
-              ingestIncoming(parsed).then(function (ok) {
-                showToast(ok ? 'Dados importados com sucesso!' : 'Não foi possível abrir o arquivo protegido com a senha atual.', !ok);
-              });
-              return;
-            }
-            const dataObj = parsed && parsed.data && typeof parsed.data === 'object' ? parsed.data : parsed;
-            if (!dataObj || !Array.isArray(dataObj.transactions)) {
-              showToast('Arquivo JSON inválido para o Gon$Eleni.', true);
-              return;
-            }
-            applySerializablePayload(dataObj);
-            saveState();
-            renderAll();
-            showToast('Dados importados com sucesso!');
-          } catch (err) {
-            showToast('Erro ao ler arquivo JSON.', true);
-          }
-        };
-        reader.readAsText(file);
-      }
-
-      function loadInitialState() {
-        try {
-          const savedSync = safeStorage.getItem(SYNC_CONFIG_KEY);
-          if (savedSync) {
-            const parsedSync = JSON.parse(savedSync);
-            if (parsedSync && typeof parsedSync === 'object') {
-              if (parsedSync.syncCode) state.syncCode = String(parsedSync.syncCode).trim() || DEFAULT_SYNC_SPACE;
-              if (parsedSync.remoteFeedUrl) remoteFeedUrl = String(parsedSync.remoteFeedUrl).trim() || './dados.json';
-            }
-          }
-        } catch (e) {}
-
-        try {
-          const savedGh = safeStorage.getItem(GH_CONFIG_KEY);
-          if (savedGh) {
-            const parsedGh = JSON.parse(savedGh);
-            if (parsedGh && typeof parsedGh === 'object') {
-              ghConfig.enabled = true; // envio automático sempre ligado (evita alterações que nunca saem do aparelho)
-              ghConfig.includeHtml = parsedGh.includeHtml !== false;
-              if (parsedGh.owner) ghConfig.owner = String(parsedGh.owner).trim();
-              if (parsedGh.repo) ghConfig.repo = String(parsedGh.repo).trim();
-              if (ghConfig.repo === OLD_REPO_NAME) {
-                ghConfig.repo = REPO_NAME;
-                safeStorage.setItem(GH_CONFIG_KEY, JSON.stringify(ghConfig));
-              }
-              if (parsedGh.branch) ghConfig.branch = String(parsedGh.branch).trim() || 'main';
-              if (parsedGh.dataPath) ghConfig.dataPath = String(parsedGh.dataPath).trim() || 'dados.json';
-              if (parsedGh.token) ghConfig.token = String(parsedGh.token).trim();
-            }
-          }
-        } catch (e) {}
-
-        try {
-          if (safeStorage.getItem(LOCK_FLAG_KEY) === '1') lockEnabled = true;
-          const raw = safeStorage.getItem(STORAGE_KEY);
-          if (raw) {
-            const parsed = JSON.parse(raw);
-            if (isEnvelope(parsed)) {
-              lockEnabled = true;
-              pendingEnvelope = parsed;
-            } else if (!lockEnabled) {
-              applySerializablePayload(parsed);
-            }
-          }
-        } catch (e) {}
-      }
-
-      async function initCloudSync() {
-        try {
-          if (typeof window.__firebase_config === 'undefined' || !window.__firebase_config) {
-            updateSyncStatusUI('synced', 'Atualização automática ativa');
-            return;
-          }
-          await loadFirebaseModules();
-          const cfgRaw = typeof window.__firebase_config !== 'undefined' ? window.__firebase_config : null;
-          if (!cfgRaw) {
-            updateSyncStatusUI('synced', 'Atualização automática ativa');
-            return;
-          }
-          const firebaseConfig = typeof cfgRaw === 'string' ? JSON.parse(cfgRaw) : cfgRaw;
-          if (!firebaseConfig || !firebaseConfig.apiKey || !firebaseConfig.projectId) {
-            updateSyncStatusUI('synced', 'Atualização automática ativa');
-            return;
-          }
-          const app = initializeApp(firebaseConfig);
-          firestoreAuth = getAuth(app);
-          firestoreDb = getFirestore(app);
-
-          const authPromise = (typeof window.__initial_auth_token !== 'undefined' && window.__initial_auth_token)
-            ? signInWithCustomToken(firestoreAuth, window.__initial_auth_token)
-            : signInAnonymously(firestoreAuth);
-
-          authPromise.then(function (cred) {
-            currentUser = cred && cred.user ? cred.user : null;
-            subscribeRemoteSync();
-          }).catch(function () {
-            updateSyncStatusUI('synced', 'Atualização automática ativa');
-          });
-        } catch (e) {
-          updateSyncStatusUI('synced', 'Atualização automática ativa');
-        }
-      }
-
-      function getRemoteDocRef() {
-        if (!firestoreDb || !state.syncCode) return null;
-        const appId = (typeof window.__app_id !== 'undefined' && window.__app_id) ? String(window.__app_id) : 'gon-eleni-app';
-        return doc(firestoreDb, 'artifacts', appId, 'public', 'data', 'goneleni_spaces', state.syncCode);
-      }
-
-      function subscribeRemoteSync() {
-        if (typeof unsubscribeRemote === 'function') {
-          unsubscribeRemote();
-          unsubscribeRemote = null;
-        }
-        const docRef = getRemoteDocRef();
-        if (!docRef) return;
-
-        unsubscribeRemote = onSnapshot(docRef, function (snap) {
-          if (!snap.exists()) return;
-          const remoteData = snap.data();
-          const payload = remoteData && remoteData.payload ? remoteData.payload : remoteData;
-          const remoteTs = Number((payload && payload.updatedAt) || (remoteData && remoteData.updatedAt) || 0);
-          if (payload && (isEnvelope(payload) || remoteTs > lastKnownRemoteUpdatedAt)) {
-            ingestIncoming(payload).then(function (ok) {
-              if (ok) updateSyncStatusUI('synced', 'Sincronizado em tempo real');
-            });
-          }
-        }, function () {});
-      }
-
-      function pushStateToRemote(storedObj) {
-        const docRef = getRemoteDocRef();
-        if (!docRef || !storedObj) return;
-        const payload = storedObj;
-        setDoc(docRef, {
-          updatedAt: payload.updatedAt,
-          payload: payload
-        }, { merge: true }).catch(function () {});
-      }
-
-      function extractPayloadFromExternalJson(rawJson) {
-        if (!rawJson || typeof rawJson !== 'object') return null;
-        if (rawJson.payload && typeof rawJson.payload === 'object' && Array.isArray(rawJson.payload.transactions)) {
-          const merged = Object.assign({}, rawJson.payload);
-          if (!merged.updatedAt && rawJson.updatedAt) merged.updatedAt = rawJson.updatedAt;
-          return merged;
-        }
-        if (rawJson.data && typeof rawJson.data === 'object' && Array.isArray(rawJson.data.transactions)) {
-          const mergedData = Object.assign({}, rawJson.data);
-          if (!mergedData.updatedAt && rawJson.updatedAt) mergedData.updatedAt = rawJson.updatedAt;
-          return mergedData;
-        }
-        if (Array.isArray(rawJson.transactions)) {
-          return rawJson;
-        }
-        return null;
-      }
-
-      async function fetchJsonCandidate(url) {
-        if (!url) return null;
-        const sep = url.indexOf('?') === -1 ? '?' : '&';
-        const cacheBustedUrl = url + sep + '_t=' + Date.now();
-        const resp = await fetch(cacheBustedUrl, { cache: 'no-store' });
-        if (!resp.ok) return null;
-        const text = await resp.text();
-        if (!text || !text.trim()) return null;
-        const parsed = JSON.parse(text);
-        if (isEnvelope(parsed)) return parsed;
-        return extractPayloadFromExternalJson(parsed);
-      }
-
-      async function fetchRemoteFeed(targetUrl, isManual) {
-        const urlsToTry = [];
-        const primary = (targetUrl || remoteFeedUrl || './dados.json').trim();
-        if (primary) urlsToTry.push(primary);
-        if (primary !== './dados.json') urlsToTry.push('./dados.json');
-
-        if (ghConfig.owner && ghConfig.repo) {
-          const branch = ghConfig.branch || 'main';
-          const dataPath = (ghConfig.dataPath || 'dados.json').replace(/^\/+/, '');
-          const rawGhUrl = 'https://raw.githubusercontent.com/' + encodeURIComponent(ghConfig.owner) + '/' + encodeURIComponent(ghConfig.repo) + '/' + encodeURIComponent(branch) + '/' + dataPath;
-          if (urlsToTry.indexOf(rawGhUrl) === -1) {
-            urlsToTry.push(rawGhUrl);
-          }
-        }
-
-        updateSyncStatusUI('syncing', 'Buscando atualizações...');
-        let newestPayload = null;
-        let newestTs = -1;
-        let foundAny = false;
-
-        // 1º: servidor (lê o GitHub na hora; não depende do cache do site)
-        if (SAVE_ENDPOINT) {
-          try {
-            const genBefore = remoteGen;
-            const fromServer = await fetchJsonCandidate(SAVE_ENDPOINT);
-            if (fromServer) {
-              const okServer = remoteGen === genBefore ? await ingestIncoming(fromServer, true) : false;
-              const t = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
-              updateSyncStatusUI('synced', (okServer ? 'Atualizado às ' : 'Verificado às ') + t);
-              if (isManual) showToast(okServer ? 'Lançamentos atualizados com sucesso!' : 'Dados já estão na versão mais recente.');
-              unlockAllPanelButtons();
-              return;
-            }
-          } catch (e) {}
-        }
-
-        for (let i = 0; i < urlsToTry.length; i++) {
-          try {
-            const candidate = await fetchJsonCandidate(urlsToTry[i]);
-            if (candidate) {
-              foundAny = true;
-              const candTs = Number(candidate.updatedAt) || 0;
-              if (candTs > newestTs) {
-                newestPayload = candidate;
-                newestTs = candTs;
-              }
-            }
-          } catch (e) {}
-        }
-
-        const timeNow = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
-        let applied = false;
-        if (newestPayload && (isEnvelope(newestPayload) || newestTs > lastKnownRemoteUpdatedAt)) {
-          applied = await ingestIncoming(newestPayload);
-        }
-        if (applied) {
-          updateSyncStatusUI('synced', 'Atualizado às ' + timeNow);
-          if (isManual) showToast('Lançamentos atualizados com sucesso!');
-        } else if (foundAny) {
-          updateSyncStatusUI('synced', 'Verificado às ' + timeNow);
-          if (isManual) showToast('Dados já estão na versão mais recente.');
-        } else {
-          updateSyncStatusUI('error', 'Sem conexão com o servidor');
-          if (isManual) showToast('Sem conexão com o servidor no momento.', true);
-        }
-        unlockAllPanelButtons();
-      }
-
-      function populateGitHubFormFromConfig() {
-        const ownerEl = document.getElementById('gh-owner');
-        const repoEl = document.getElementById('gh-repo');
-        const branchEl = document.getElementById('gh-branch');
-        const pathEl = document.getElementById('gh-data-path');
-        const tokenEl = document.getElementById('gh-token');
-        const autoChk = document.getElementById('gh-auto-push-enabled');
-        const htmlChk = document.getElementById('gh-include-html');
-
-        if (ownerEl) ownerEl.value = ghConfig.owner || '';
-        if (repoEl) repoEl.value = ghConfig.repo || '';
-        if (branchEl) branchEl.value = ghConfig.branch || 'main';
-        if (pathEl) pathEl.value = ghConfig.dataPath || 'dados.json';
-        if (tokenEl) tokenEl.value = ghConfig.token || '';
-        if (autoChk) autoChk.checked = ghConfig.enabled !== false;
-        if (htmlChk) htmlChk.checked = ghConfig.includeHtml !== false;
-      }
-
-      function readGitHubFormIntoConfig() {
-        const ownerEl = document.getElementById('gh-owner');
-        const repoEl = document.getElementById('gh-repo');
-        const branchEl = document.getElementById('gh-branch');
-        const pathEl = document.getElementById('gh-data-path');
-        const tokenEl = document.getElementById('gh-token');
-        const autoChk = document.getElementById('gh-auto-push-enabled');
-        const htmlChk = document.getElementById('gh-include-html');
-
-        if (ownerEl && ownerEl.value.trim()) ghConfig.owner = ownerEl.value.trim();
-        if (repoEl && repoEl.value.trim()) ghConfig.repo = repoEl.value.trim();
-        if (branchEl) ghConfig.branch = branchEl.value.trim() || 'main';
-        if (pathEl) ghConfig.dataPath = pathEl.value.trim() || 'dados.json';
-        if (tokenEl) ghConfig.token = tokenEl.value.trim();
-        ghConfig.enabled = true;
-        if (htmlChk) ghConfig.includeHtml = Boolean(htmlChk.checked);
-      }
-
-      function saveGitHubConfigToStorage() {
-        try {
-          safeStorage.setItem(GH_CONFIG_KEY, JSON.stringify(ghConfig));
-        } catch (e) {}
-      }
-
-      function scheduleGitHubAutoPush() {
-        if (!ghConfig.enabled || !(ghConfig.token || SAVE_ENDPOINT)) return;
-        if (autoPushTimer) clearTimeout(autoPushTimer);
-        autoPushTimer = setTimeout(function () {
-          pushUpdatedFilesToGitHub(false);
-        }, 600);
-      }
-
       // Escapa texto digitado pelo usuário antes de inserir via innerHTML
       function escapeHtml(value) {
         return String(value == null ? '' : value)
@@ -2607,206 +2333,6 @@
           .replace(/>/g, '&gt;')
           .replace(/"/g, '&quot;')
           .replace(/'/g, '&#39;');
-      }
-
-      function encodeBase64Utf8(str) {
-        const bytes = new TextEncoder().encode(str);
-        let binary = '';
-        for (let i = 0; i < bytes.length; i++) {
-          binary += String.fromCharCode(bytes[i]);
-        }
-        return btoa(binary);
-      }
-
-      async function upsertGitHubFile(filePath, contentText, commitMessage) {
-        const cleanPath = String(filePath || '').replace(/^\/+/, '');
-        const apiBase = 'https://api.github.com/repos/' + encodeURIComponent(ghConfig.owner) + '/' + encodeURIComponent(ghConfig.repo) + '/contents/' + cleanPath;
-        const branchParam = ghConfig.branch ? '?ref=' + encodeURIComponent(ghConfig.branch) : '';
-
-        let existingSha = null;
-        const getResp = await fetch(apiBase + branchParam, {
-          headers: {
-            'Authorization': 'Bearer ' + ghConfig.token,
-            'Accept': 'application/vnd.github+json'
-          }
-        });
-        if (getResp.ok) {
-          const getJson = await getResp.json();
-          if (getJson && getJson.sha) existingSha = getJson.sha;
-          // Proteção: nunca substituir um dados.json protegido por senha por dados abertos
-          if (getJson && getJson.content) {
-            let existingObj = null;
-            try {
-              existingObj = JSON.parse(new TextDecoder().decode(b64ToBytes(String(getJson.content).replace(/\s+/g, ''))));
-            } catch (e) {}
-            let newObj = null;
-            try { newObj = JSON.parse(contentText); } catch (e) {}
-            if (isEnvelope(existingObj) && newObj && !isEnvelope(newObj)) {
-              throw new Error('o arquivo no GitHub está protegido por senha; entre com a senha antes de enviar');
-            }
-          }
-        }
-
-        const bodyObj = {
-          message: commitMessage,
-          content: encodeBase64Utf8(contentText),
-          branch: ghConfig.branch || 'main'
-        };
-        if (existingSha) bodyObj.sha = existingSha;
-
-        const putResp = await fetch(apiBase, {
-          method: 'PUT',
-          headers: {
-            'Authorization': 'Bearer ' + ghConfig.token,
-            'Accept': 'application/vnd.github+json',
-            'Content-Type': 'application/json'
-          },
-          body: JSON.stringify(bodyObj)
-        });
-
-        if (!putResp.ok) {
-          let errMsg = 'HTTP ' + putResp.status;
-          try {
-            const errJson = await putResp.json();
-            if (errJson && errJson.message) errMsg = errJson.message;
-          } catch (e) {}
-          throw new Error(errMsg);
-        }
-      }
-
-      // Outro aparelho gravou antes: junta as alterações das duas versões e envia de novo
-      async function mergeWithServerAndRetry(isManual) {
-        mergeAttempts++;
-        if (mergeAttempts > 3) {
-          mergeAttempts = 0;
-          updateGitHubUI('Não foi possível juntar as alterações. Tente novamente.', 'error');
-          return false;
-        }
-        updateGitHubUI('Juntando com alterações de outro aparelho...', 'syncing');
-        const remoteEnv = await fetchJsonCandidate(SAVE_ENDPOINT);
-        if (!isEnvelope(remoteEnv)) throw new Error('não foi possível ler os dados do servidor');
-        let remotePayload;
-        try {
-          remotePayload = await decryptEnvelope(remoteEnv, cryptoKey);
-        } catch (e) {
-          lockApp('A senha foi alterada em outro aparelho. Entre com a nova senha.');
-          return false;
-        }
-        const localPayload = buildSerializablePayload(state.lastUpdatedAt || Date.now());
-        const merged = mergePayloads(remoteBasePayload, localPayload, remotePayload);
-        setRemoteBase(remoteEnv, remotePayload);
-        applySerializablePayload(merged);
-        renderAll();
-        saveState(); // grava a versão juntada e agenda novo envio sobre a versão atual do servidor
-        if (isManual) showToast('Alterações de outro aparelho foram incorporadas.');
-        return true;
-      }
-
-      // Envia o dados.json protegido pelo servidor (sem token no aparelho)
-      async function pushViaServer(isManual) {
-        if (!SAVE_ENDPOINT) return false;
-        if (!(lockEnabled && isUnlocked && cryptoKey)) {
-          const m = lockEnabled ? 'Entre com a senha para enviar.' : 'Crie uma senha (Configurações → Senha de Acesso) para ativar o envio automático.';
-          updateGitHubUI(m, 'error');
-          if (isManual) showToast(m, true);
-          return false;
-        }
-        isPushingToGitHub = true;
-        updateGitHubUI('Enviando alterações pelo servidor...', 'syncing');
-        try {
-          await persistChain;
-          const pushedPayload = buildSerializablePayload(state.lastUpdatedAt || Date.now());
-          const envelope = await encryptPayload(pushedPayload);
-          const auth = pendingWriteAuth || { proof: await writeProofFor(cryptoKey), rawKey: bytesToB64(await crypto.subtle.exportKey('raw', cryptoKey)) };
-          const post = function (extra) {
-            const headers = { 'Content-Type': 'application/json' };
-            if (SAVE_APIKEY) { headers['apikey'] = SAVE_APIKEY; headers['Authorization'] = 'Bearer ' + SAVE_APIKEY; }
-            return fetch(SAVE_ENDPOINT, {
-              method: 'POST',
-              headers: headers,
-              body: JSON.stringify(Object.assign({ envelope: envelope, proof: auth.proof, baseIv: lastRemoteIv || undefined }, extra || {}))
-            });
-          };
-          let resp = await post();
-          if (resp.status === 428) {
-            // 1º envio: o arquivo atual ainda não tem verificador; o servidor confere a chave uma única vez
-            resp = await post({ bootstrapKey: auth.rawKey });
-          }
-          let result = {};
-          try { result = await resp.json(); } catch (e) {}
-          if (resp.ok) {
-            pendingWriteAuth = null;
-            mergeAttempts = 0;
-            setRemoteBase(envelope, pushedPayload);
-            if (state.lastUpdatedAt === pushedPayload.updatedAt) setDirty(false);
-            const timeNow = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
-            updateGitHubUI('Enviado às ' + timeNow + ' (Render em atualização)', 'ok');
-            if (isManual) showToast('Dados enviados! Render atualizando...');
-            return true;
-          }
-          if (resp.status === 409 && result.error === 'stale') {
-            return mergeWithServerAndRetry(isManual);
-          }
-          if (resp.status === 403 && result.error === 'proof') {
-            updateGitHubUI('Envio recusado: a senha foi alterada em outro aparelho.', 'error');
-            fetchRemoteFeed(remoteFeedUrl, false);
-            if (isManual) showToast('Envio recusado: a senha foi alterada em outro aparelho.', true);
-            return false;
-          }
-          throw new Error(result.message || result.error || ('HTTP ' + resp.status));
-        } catch (err) {
-          const m = 'Falha ao enviar: ' + (err && err.message ? err.message : 'erro de conexão');
-          updateGitHubUI(m, 'error');
-          if (isManual) showToast(m, true);
-          return false;
-        } finally {
-          unlockAllPanelButtons();
-        }
-      }
-
-      // Envia dados.json e opcionalmente index.html para o GitHub
-      async function pushUpdatedFilesToGitHub(isManual) {
-        unlockAllPanelButtons();
-        // Com senha ativa, o envio é sempre pelo servidor (token antigo no aparelho é ignorado)
-        if (!ghConfig.token || (SAVE_ENDPOINT && lockEnabled)) {
-          return pushViaServer(isManual);
-        }
-
-        isPushingToGitHub = true;
-        updateGitHubUI('Enviando alterações para ' + ghConfig.owner + '/' + ghConfig.repo + '...', 'syncing');
-
-        try {
-          if (lockEnabled && !isUnlocked) {
-            throw new Error('app bloqueado; entre com a senha antes de enviar');
-          }
-          await persistChain;
-          const storedObj = await buildStoredObject();
-          await upsertGitHubFile(
-            ghConfig.dataPath || 'dados.json',
-            JSON.stringify(storedObj, null, 2),
-            'chore(gon-eleni): atualizar ' + (ghConfig.dataPath || 'dados.json') + ' em ' + new Date().toISOString()
-          );
-
-          if (isEnvelope(storedObj)) {
-            try { setRemoteBase(storedObj, await decryptEnvelope(storedObj, cryptoKey)); } catch (e) {}
-          }
-          if (Number(storedObj.updatedAt) === state.lastUpdatedAt) setDirty(false);
-          const timeNow = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
-          const msg = 'Enviado para ' + ghConfig.owner + '/' + ghConfig.repo + ' às ' + timeNow + ' (Render em atualização)';
-          updateGitHubUI(msg, 'ok');
-          if (isManual) {
-            showToast('Arquivos enviados ao GitHub! Render atualizando...');
-          }
-          return true;
-        } catch (err) {
-          updateGitHubUI('Falha ao enviar ao GitHub: ' + (err && err.message ? err.message : 'erro'), 'error');
-          if (isManual) {
-            showToast('Erro ao enviar ao GitHub: ' + (err && err.message ? err.message : 'verifique token/permissões'), true);
-          }
-          return false;
-        } finally {
-          unlockAllPanelButtons();
-        }
       }
 
       let txStatusTouched = false;
@@ -4557,31 +4083,17 @@
             syncChannel = new BroadcastChannel('goneleni_auto_sync_channel');
             syncChannel.onmessage = function (ev) {
               const msg = ev && ev.data;
-              if (msg && msg.type === 'state_updated' && msg.payload) {
-                ingestIncoming(msg.payload);
+              // Outra aba do mesmo usuário salvou: busca a versão nova em seguida
+              if (msg && msg.type === 'state_updated' && session && msg.userId === session.user.id) {
+                setTimeout(function () { pullRemote(false); }, 2500);
               }
             };
           } catch (e) {}
         }
 
-        window.addEventListener('storage', function (ev) {
-          if (ev && ev.key === STORAGE_KEY && ev.newValue) {
-            try {
-              ingestIncoming(JSON.parse(ev.newValue));
-            } catch (e) {}
-          }
-        });
-
-        loadInitialState();
-        initCloudSync();
         renderAll();
 
-        const feedInputEl = document.getElementById('remote-feed-url');
-        if (feedInputEl) {
-          feedInputEl.value = remoteFeedUrl;
-        }
-
-        // Verifica senha e busca automaticamente os dados atualizados ao abrir pela URL
+        // Verifica a sessão e carrega os dados do usuário
         wireAuthUI();
         bootAuth();
 
@@ -4596,22 +4108,27 @@
         }, 2000);
 
         document.addEventListener('visibilitychange', function () {
-          if (document.visibilityState === 'visible' && !isPushingToGitHub) {
-            fetchRemoteFeed(remoteFeedUrl, false);
+          if (document.visibilityState === 'visible') {
+            pullRemote(false);
+            if (session && session.user.isAdmin) refreshAdminUsers();
+          } else if (localDirty) {
+            pushNow();
           }
         });
         setInterval(function () {
-          if (document.visibilityState === 'visible' && !isPushingToGitHub) {
-            fetchRemoteFeed(remoteFeedUrl, false);
-          }
+          if (document.visibilityState === 'visible') pullRemote(false);
         }, 15000);
+        setInterval(function () {
+          if (document.visibilityState === 'visible' && session && session.user.isAdmin && isUnlocked) refreshAdminUsers();
+        }, 60000);
+        window.addEventListener('online', function () { if (localDirty) schedulePush(); pullRemote(false); });
 
         // Captura evento de instalação de PWA (Chrome / Edge / Android / Desktop)
         window.addEventListener('beforeinstallprompt', function (e) {
           e.preventDefault();
           deferredInstallPrompt = e;
           document.getElementById('install-pwa-btn').classList.remove('hidden');
-          document.getElementById('modal-install-pwa-btn').classList.remove('hidden');
+
         });
 
         function triggerPWAInstall() {
@@ -4620,7 +4137,7 @@
           deferredInstallPrompt.userChoice.finally(function () {
             deferredInstallPrompt = null;
             document.getElementById('install-pwa-btn').classList.add('hidden');
-            document.getElementById('modal-install-pwa-btn').classList.add('hidden');
+
           });
         }
 
@@ -4648,105 +4165,13 @@
         }
 
         document.getElementById('install-pwa-btn').addEventListener('click', triggerPWAInstall);
-        document.getElementById('modal-install-pwa-btn').addEventListener('click', triggerPWAInstall);
 
-        // Modal de Configurações de Atualização Automática & Instalador
+
+        // Modal de Configurações (conta, usuários, importação)
         const syncModal = document.getElementById('sync-modal');
-        populateGitHubFormFromConfig();
-
-        const openSyncBtn = document.getElementById('open-sync-modal-btn');
-        if (openSyncBtn) {
-          openSyncBtn.addEventListener('click', function () {
-            const feedbackEl = document.getElementById('sync-form-feedback');
-            if (feedbackEl) feedbackEl.classList.add('hidden');
-            if (feedInputEl) feedInputEl.value = remoteFeedUrl;
-            populateGitHubFormFromConfig();
-            updateSecurityUI();
-            syncModal.classList.add('is-open');
-          });
-        }
-
-        document.getElementById('save-gh-config-btn').addEventListener('click', function () {
-          readGitHubFormIntoConfig();
-          saveGitHubConfigToStorage();
-          updateGitHubUI(
-            ghConfig.enabled
-              ? 'Configuração salva! Alterações serão enviadas automaticamente para ' + ghConfig.owner + '/' + ghConfig.repo + '.'
-              : 'Configuração do GitHub salva.',
-            ghConfig.enabled ? 'ok' : 'idle'
-          );
-          showToast('Configuração do GitHub salva!');
-          if (ghConfig.enabled && ghConfig.token) {
-            pushUpdatedFilesToGitHub(false);
-          }
-        });
-
-        document.getElementById('push-gh-now-btn').addEventListener('click', function () {
-          readGitHubFormIntoConfig();
-          saveGitHubConfigToStorage();
-          pushUpdatedFilesToGitHub(true);
-        });
-
-        ['gh-owner', 'gh-repo', 'gh-branch', 'gh-data-path', 'gh-token'].forEach(function (fieldId) {
-          const el = document.getElementById(fieldId);
-          if (el) {
-            el.addEventListener('change', function () {
-              readGitHubFormIntoConfig();
-              saveGitHubConfigToStorage();
-              if (ghConfig.enabled && ghConfig.token) {
-                scheduleGitHubAutoPush();
-              }
-            });
-          }
-        });
-
-        ['gh-auto-push-enabled'].forEach(function (chkId) {
-          const chk = document.getElementById(chkId);
-          if (chk) {
-            chk.addEventListener('change', function () {
-              readGitHubFormIntoConfig();
-              saveGitHubConfigToStorage();
-              updateGitHubUI(
-                ghConfig.enabled
-                  ? 'Envio automático ativo para ' + (ghConfig.dataPath || 'dados.json') + ' após alterações.'
-                  : 'Envio automático pausado.',
-                ghConfig.enabled ? 'ok' : 'idle'
-              );
-              if (ghConfig.enabled && ghConfig.token) {
-                scheduleGitHubAutoPush();
-              }
-            });
-          }
-        });
-
+        document.getElementById('open-sync-modal-btn').addEventListener('click', openSettings);
         document.getElementById('close-sync-modal-btn').addEventListener('click', function () {
           syncModal.classList.remove('is-open');
-        });
-
-        document.getElementById('save-remote-feed-btn').addEventListener('click', function () {
-          const chosenUrl = (feedInputEl ? feedInputEl.value : '').trim() || './dados.json';
-          remoteFeedUrl = chosenUrl;
-          safeStorage.setItem(SYNC_CONFIG_KEY, JSON.stringify({ syncCode: state.syncCode, remoteFeedUrl: remoteFeedUrl }));
-          fetchRemoteFeed(remoteFeedUrl, true);
-        });
-
-        document.getElementById('refresh-remote-feed-btn').addEventListener('click', function () {
-          const chosenUrl = (feedInputEl ? feedInputEl.value : '').trim() || remoteFeedUrl || './dados.json';
-          remoteFeedUrl = chosenUrl;
-          safeStorage.setItem(SYNC_CONFIG_KEY, JSON.stringify({ syncCode: state.syncCode, remoteFeedUrl: remoteFeedUrl }));
-          fetchRemoteFeed(remoteFeedUrl, true);
-        });
-
-        document.getElementById('export-json-backup-btn').addEventListener('click', exportJSONBackup);
-
-        const jsonFileInput = document.getElementById('import-json-file-input');
-        document.getElementById('trigger-import-json-btn').addEventListener('click', function () {
-          jsonFileInput.click();
-        });
-        jsonFileInput.addEventListener('change', function (e) {
-          const file = e.target.files && e.target.files[0];
-          handleImportJSONFile(file);
-          e.target.value = '';
         });
 
         // Abas
