@@ -987,11 +987,10 @@
         <!-- Importar dados dos apps antigos (só administrador) -->
         <div id="import-section" class="hidden p-4 rounded-xl bg-blue-50/70 border border-blue-200/80 space-y-2.5">
           <span class="block text-xs font-bold text-blue-950">Importar dados de um app anterior</span>
-          <p class="text-[11px] text-slate-600 leading-relaxed">Traz os lançamentos do Gon$Eleni ou do Casa$Finanças antigos para a sua conta. Use a senha que você usava naquele app. Os dados atuais da sua conta serão substituídos.</p>
+          <p class="text-[11px] text-slate-600 leading-relaxed">Traz os lançamentos do Gon$Eleni antigo para a sua conta. Use a senha que você usava no app antigo. Os dados atuais da sua conta serão substituídos.</p>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
             <select id="imp-source" class="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500">
               <option value="gon-eleni">Gon$Eleni (antigo)</option>
-              <option value="casa-financas">Casa$Finanças</option>
             </select>
             <input type="password" id="imp-password" placeholder="Senha do app antigo" autocomplete="off" class="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500" />
           </div>
@@ -1437,8 +1436,7 @@
       const PBKDF2_ITER = 250000;
       const LEGACY_FORMATS = ['goneleni-enc', 'finflow-enc', 'casafin-enc'];
       const LEGACY_SOURCES = {
-        'gon-eleni': 'https://raw.githubusercontent.com/josegoncalo220768-prog/gon-eleni/main/dados.json',
-        'casa-financas': 'https://raw.githubusercontent.com/josegoncalo220768-prog/casa-financas/main/dados.json'
+        'gon-eleni': 'https://raw.githubusercontent.com/josegoncalo220768-prog/gon-eleni/main/dados.json'
       };
 
       // Limpa o que as versões anteriores (senha única + arquivo criptografado) guardavam no aparelho
