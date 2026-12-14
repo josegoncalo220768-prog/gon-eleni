@@ -306,8 +306,8 @@ begin
         'subject', 'Gon$Eleni: seu acesso foi liberado',
         'text', 'Olá ' || t.nome || E',\n\nSeu acesso ao Gon$Eleni foi liberado.\n\n' ||
           case when t.pass_hash is null
-            then E'Abra o app em https://gon-eleni.onrender.com, toque em "Esqueci a senha / primeiro acesso", digite o seu e-mail e depois o código que vamos enviar, e crie a sua senha.'
-            else E'Abra o app em https://gon-eleni.onrender.com e entre com o seu e-mail e senha.' end
+            then E'Abra o app em https://gefinanceira.com.br, toque em "Esqueci a senha / primeiro acesso", digite o seu e-mail e depois o código que vamos enviar, e crie a sua senha.'
+            else E'Abra o app em https://gefinanceira.com.br e entre com o seu e-mail e senha.' end
       ));
     end if;
     return jsonb_build_object('ok', true, 'mail', v_mail);
@@ -330,7 +330,7 @@ begin
       'subject', 'Convite: teste o Gon$Eleni por ' || coalesce(t.trial_days, 7) || ' dias',
       'text', 'Olá ' || t.nome || E',\n\n' || u.nome || ' convidou você para testar o Gon$Eleni, um app de controle financeiro pessoal, por ' ||
         coalesce(t.trial_days, 7) || E' dias.\n\nPara começar:\n' ||
-        E'1. Abra https://gon-eleni.onrender.com\n' ||
+        E'1. Abra https://gefinanceira.com.br\n' ||
         E'2. Toque em "Esqueci a senha / primeiro acesso"\n' ||
         '3. Digite este e-mail (' || t.email || E') e toque em "Enviar código"\n' ||
         E'4. Digite o código que chegar no seu e-mail e crie a sua senha\n\n' ||
